@@ -45,4 +45,5 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 1. Re-run `04_Aim1_Descriptives_and_Trends.Rmd` and `03c_Validation_Checks.Rmd` on the real data; confirm 04 prints the 22,471 / 20,388 check.
 2. Confirm with Franco how the 14,410 count was defined, then compare it with 03c.
 3. Decide on the 2005 half year and on missing-region handling in the models.
-4. Add the four Aim 1 regression models to `04` (or a new `05`).
+4. Confirm the proposed groupings in `05` (macrozones vs. 16 regions; reference groups: male, Chilean, tramo B, Metropolitana).
+5. Add the four Aim 1 regression models in a new `06`.
