@@ -16,7 +16,7 @@ Use Notion for workflow, decisions, unresolved questions, and meeting notes. Do 
 
 The manuscript is connected to `references.bib`.
 
-1. Maintain the master references in the EndNote group **Aim 1 Manuscript**.
+1. Maintain the master references in the EndNote group **Dissertation References** (in the dissertation EndNote library).
 2. When that group changes, export it again as BibTeX and replace `references.bib` in this folder.
 3. Cite sources as `[@citationkey]` or use RStudio's citation insertion tool.
 4. Render the manuscript to refresh the citations and reference list.
