@@ -16,7 +16,7 @@ This Quarto file is the official working manuscript source for Aim 1.
 Write in RStudio and click Render to create a Word document.
 
 Citation workflow:
-1. Maintain the master references in the EndNote group "Aim 1 Manuscript."
+1. Maintain the master references in the EndNote group "Dissertation References."
 2. Re-export that group to manuscript/references.bib whenever references change.
 3. Cite sources using [@citationkey] or insert them through RStudio's citation tool.
 4. Add a journal CSL file after the target journal is selected.
