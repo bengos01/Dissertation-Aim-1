@@ -1,0 +1,508 @@
+---
+title: "Aim 1 — Groupings, Table 1, and Descriptive Figures"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(readxl)
+library(knitr)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9,
+  fig.height = 5
+)
+```
+
+# Purpose
+
+This file sets the **analysis groupings** for Aim 1 and produces the draft **Table 1**, the **cohort flow** (Figure 1), and the **descriptive age figures** (Figure 2). Regression models come in the next file.
+
+The groupings below are proposals to review with the committee. Each one is defined in a single place (the `groupings` chunk), so changing a grouping means changing one line.
+
+All output is aggregate. Only the two file paths below need to change (the same paths as in 03c and 04).
+
+```{r import-data, include=FALSE}
+# ============================================================
+# FILE PATHS — UPDATE BEFORE RUNNING ON THE REAL DATA
+# ============================================================
+
+# 1. REGISTRY DATASET
+data_file <- "data/raw/synthetic_data.csv"
+
+# 2. MASTER CODEBOOK (same file as in 03c and 04)
+codebook_file <- "Dissertation_Aim1_Master_Codebook.xlsx"
+
+# ============================================================
+# IMPORT — NO CHANGES NEEDED BELOW HERE
+# ============================================================
+stopifnot(
+  file.exists(data_file),
+  file.exists(codebook_file)
+)
+
+dat <- read_csv(
+  data_file,
+  col_types = cols(.default = col_character()),
+  show_col_types = FALSE
+)
+
+region_codes <- read_excel(codebook_file, sheet = "Region Codes", col_types = "text")
+country_codes <- read_excel(codebook_file, sheet = "Country Codes", col_types = "text")
+```
+
+```{r cohort, include=FALSE}
+# Same cohort steps as 03a, 03c, and 04 (Option B).
+
+# Registry dates are DDMMMYYYY (e.g., 27JAN2005).
+parse_creation_date <- function(x) {
+  x <- trimws(as.character(x))
+  x[x == ""] <- NA_character_
+  as.Date(parse_date(x, format = "%d%b%Y", locale = locale("en")))
+}
+
+normalize_code <- function(x) {
+  x <- trimws(as.character(x))
+  x[x == ""] <- NA_character_
+  sub("^([0-9]+)\\.0+$", "\\1", x)
+}
+
+# Upper case, no accents, no extra spaces (for matching names).
+clean_name <- function(x) {
+  x <- stringi::stri_trans_general(as.character(x), "Latin-ASCII")
+  toupper(trimws(x))
+}
+
+records <- dat %>%
+  mutate(
+    source_row = row_number(),
+    creation_date = parse_creation_date(fecha_creacion_caso),
+    creation_year = year(creation_date),
+    age_at_creation = suppressWarnings(as.numeric(edad_ano_creacion_caso)),
+    confirmed = toupper(trimws(ipd_cofirmado)),
+    discarded = toupper(trimws(ipd_descartado)),
+    confirmed_b = confirmed %in% "SI" & discarded %in% "NO"
+  ) %>%
+  filter(!is.na(id_persona), trimws(id_persona) != "")
+
+n_records <- nrow(records)
+n_people <- n_distinct(records$id_persona)
+n_unreadable_dates <- sum(is.na(records$creation_date))
+
+# Each person's earliest confirmed, non-discarded record.
+first_confirmed <- records %>%
+  filter(confirmed_b, !is.na(creation_date)) %>%
+  arrange(id_persona, creation_date, source_row) %>%
+  group_by(id_persona) %>%
+  slice(1) %>%
+  ungroup() %>%
+  mutate(
+    year_ok = between(creation_year, 2005, 2023),
+    age_ok = !is.na(age_at_creation) & between(age_at_creation, 15, 65)
+  )
+
+aim1 <- first_confirmed %>% filter(year_ok, age_ok)
+
+stopifnot(nrow(aim1) == n_distinct(aim1$id_persona))
+```
+
+# Figure 1: Cohort flow
+
+```{r flow, results='asis'}
+flow <- tibble(
+  Step = c(
+    "Registry records",
+    "People in the registry",
+    "People with a confirmed, non-discarded record (earliest such record kept)",
+    "  Excluded: outside 2005–2023 only",
+    "  Excluded: outside ages 15–65 only",
+    "     of whom younger than 15",
+    "     of whom older than 65",
+    "     of whom missing age",
+    "  Excluded: outside both",
+    "Aim 1 analytic cohort"
+  ),
+  N = c(
+    n_records,
+    n_people,
+    nrow(first_confirmed),
+    sum(!first_confirmed$year_ok & first_confirmed$age_ok),
+    sum(first_confirmed$year_ok & !first_confirmed$age_ok),
+    sum(first_confirmed$year_ok & first_confirmed$age_at_creation < 15, na.rm = TRUE),
+    sum(first_confirmed$year_ok & first_confirmed$age_at_creation > 65, na.rm = TRUE),
+    sum(first_confirmed$year_ok & is.na(first_confirmed$age_at_creation)),
+    sum(!first_confirmed$year_ok & !first_confirmed$age_ok),
+    nrow(aim1)
+  )
+)
+
+print(kable(flow, format.args = list(big.mark = ","),
+            caption = "Numbers for the cohort flow diagram"))
+cat("\n\n")
+
+if (n_unreadable_dates > 0) {
+  cat("**Note:**", n_unreadable_dates,
+      "records had a case-creation date that could not be read and were set aside.\n\n")
+}
+
+# Previous real-data runs: 22,471 before restrictions, 20,388 after.
+cat(if (nrow(first_confirmed) == 22471 && nrow(aim1) == 20388) {
+  "**Check:** cohort counts match the expected 22,471 / 20,388.\n\n"
+} else {
+  "**CHECK FAILED:** cohort counts differ from the expected 22,471 / 20,388 (expected on synthetic data).\n\n"
+})
+```
+
+# Groupings
+
+```{r groupings, include=FALSE}
+# ---- Lookups from the codebook -------------------------------------
+region_lookup <- region_codes %>%
+  transmute(region_key = normalize_code(`Region Code`),
+            region_name = as.character(`Region name`)) %>%
+  filter(!is.na(region_key))
+
+country_lookup <- country_codes %>%
+  transmute(country_key = normalize_code(`Country Code`),
+            country_name = trimws(`Country Name`),
+            country_match = clean_name(`Country Name`)) %>%
+  filter(!is.na(country_key))
+
+stopifnot(!anyDuplicated(region_lookup$region_key),
+          !anyDuplicated(country_lookup$country_key))
+
+# ---- Proposed groupings (edit here) --------------------------------
+
+# Age groups for description; age stays continuous in the models.
+age_breaks <- c(15, 20, 25, 35, 45, 66)
+age_labels <- c("15–19", "20–24", "25–34", "35–44", "45–65")
+
+# Macrozones by region code. Coquimbo (4) is sometimes placed in the
+# center; decide with the committee.
+macrozone_map <- c(
+  "15" = "North", "1" = "North", "2" = "North", "3" = "North", "4" = "North",
+  "5" = "Center", "6" = "Center", "7" = "Center",
+  "13" = "Metropolitana",
+  "16" = "South", "8" = "South", "9" = "South", "14" = "South", "10" = "South",
+  "11" = "Austral", "12" = "Austral"
+)
+
+# Countries shown separately (matched by name in the codebook).
+countries_shown <- c("CHILE", "VENEZUELA", "PERU", "COLOMBIA", "HAITI", "BOLIVIA")
+
+# Establishment type groups (matched on the label text).
+group_establishment <- function(x) {
+  x <- clean_name(x)
+  case_when(
+    is.na(x) ~ "Other or unknown",
+    str_detect(x, "^HOSPITAL") ~ "Hospital",
+    str_detect(x, "COSAM|SALUD MENTAL") ~ "Community mental health center (COSAM)",
+    str_detect(x, "\\(CRS\\)|\\(CDT\\)|REFERENCIA|DIAGNOSTICO Y TRATAMIENTO") ~
+      "Specialty outpatient center (CRS/CDT)",
+    str_detect(x, "CESFAM|CECOSF|CONSULTORIO|POSTA|SAPU|URGENCIA|^CENTRO DE SALUD$") ~
+      "Primary care",
+    TRUE ~ "Other or unknown"
+  )
+}
+
+# Reference groups for the models (first level of each factor).
+ref <- list(sex = "Male", nationality = "Chilean", tramo = "B",
+            macrozone = "Metropolitana")
+
+# ---- Build analysis variables --------------------------------------
+aim1 <- aim1 %>%
+  mutate(
+    region_key = normalize_code(cmd_cod_deis_regi_benef),
+    region_key = if_else(region_key %in% "0", NA_character_, region_key),
+    country_key = normalize_code(cmd_cod_pais_origen),
+    country_key = if_else(country_key %in% "0", NA_character_, country_key)
+  ) %>%
+  left_join(region_lookup, by = "region_key") %>%
+  left_join(country_lookup, by = "country_key") %>%
+  mutate(
+    age = age_at_creation,
+    year = creation_year,
+    period = if_else(year <= 2014, "2005–2014", "2015–2023"),
+
+    age_group = cut(age, breaks = age_breaks, labels = age_labels, right = FALSE),
+
+    sex = case_when(
+      toupper(trimws(cmd_sexo_benef)) %in% c("HOMBRE", "MASCULINO", "M") ~ "Male",
+      toupper(trimws(cmd_sexo_benef)) %in% c("MUJER", "FEMENINO", "F") ~ "Female",
+      TRUE ~ NA_character_
+    ),
+
+    nationality = case_when(
+      str_detect(toupper(cmd_cond_chile_extranj), "^CHILEN") ~ "Chilean",
+      str_detect(toupper(cmd_cond_chile_extranj), "^EXTRANJER") ~ "Foreign national",
+      TRUE ~ NA_character_
+    ),
+
+    # Tramo X is kept as its own category (chair's decision).
+    tramo = toupper(trimws(cmd_carga_tramo_benef)),
+    tramo = if_else(tramo %in% c("A", "B", "C", "D", "X"), tramo, NA_character_),
+
+    region = region_name,
+    macrozone = unname(macrozone_map[region_key]),
+
+    country_group = case_when(
+      is.na(country_key) ~ NA_character_,
+      is.na(country_match) ~ "Other",
+      str_detect(country_match, paste0("^(", paste(countries_shown, collapse = "|"), ")")) ~
+        str_to_title(str_extract(country_match,
+                                 paste0("^(", paste(countries_shown, collapse = "|"), ")"))),
+      TRUE ~ "Other"
+    ),
+
+    establishment_level = case_when(
+      toupper(trimws(desc_nivel_estab_crea_caso)) == "PRIMARIO" ~ "Primary",
+      toupper(trimws(desc_nivel_estab_crea_caso)) == "SECUNDARIO" ~ "Secondary",
+      toupper(trimws(desc_nivel_estab_crea_caso)) == "TERCIARIO" ~ "Tertiary",
+      TRUE ~ "Unknown or not applicable"
+    ),
+
+    establishment_group = group_establishment(desc_tipo_estab_crea_caso)
+  ) %>%
+  mutate(
+    sex = factor(sex, levels = c("Male", "Female")),
+    nationality = factor(nationality, levels = c("Chilean", "Foreign national")),
+    tramo = factor(tramo, levels = c("B", "A", "C", "D", "X")),
+    macrozone = factor(macrozone,
+                       levels = c("Metropolitana", "North", "Center", "South", "Austral")),
+    country_group = factor(country_group,
+                           levels = c("Chile", "Venezuela", "Peru", "Colombia",
+                                      "Haiti", "Bolivia", "Other")),
+    establishment_level = factor(establishment_level,
+                                 levels = c("Primary", "Secondary", "Tertiary",
+                                            "Unknown or not applicable")),
+    period = factor(period, levels = c("2005–2014", "2015–2023"))
+  )
+
+# Every non-missing region code should have a macrozone.
+stopifnot(all(is.na(aim1$region_key) | !is.na(aim1$macrozone)))
+```
+
+Proposed groupings (to confirm with the committee):
+
+- **Age:** continuous in the models; 15–19, 20–24, 25–34, 35–44, 45–65 for description.
+- **Sex:** male, female.
+- **Nationality:** Chilean, foreign national.
+- **FONASA tramo:** A, B, C, D, X (X kept as its own category).
+- **Region:** five macrozones for Table 1 and the models — North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes). The 16 regions are in the supplement. Region code 0 is missing.
+- **Country of origin:** Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other; described only, not in the models.
+- **Establishment level and type:** described only (Aim 2).
+- **Reference groups for the models:** male, Chilean, tramo B (largest), Metropolitana.
+
+## Group sizes
+
+The smallest number of people in any single year shows whether a group can support a year × group interaction.
+
+```{r group-sizes}
+size_vars <- c(sex = "Sex", nationality = "Nationality", tramo = "FONASA tramo",
+               macrozone = "Macrozone", country_group = "Country of origin")
+
+map_dfr(names(size_vars), function(v) {
+  aim1 %>%
+    mutate(Category = as.character(.data[[v]]),
+           Category = replace_na(Category, "Missing")) %>%
+    count(Category, year) %>%
+    group_by(Category) %>%
+    summarise(
+      N = sum(n),
+      `Smallest annual N` = min(n),
+      `Years with fewer than 20 people` = sum(n < 20),
+      .groups = "drop"
+    ) %>%
+    mutate(Variable = size_vars[[v]], .before = 1)
+}) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Group sizes overall and by year (smallest annual N counts only years with at least one person)")
+```
+
+## Establishment type mapping
+
+```{r establishment-mapping}
+aim1 %>%
+  mutate(Label = coalesce(trimws(desc_tipo_estab_crea_caso), "Missing")) %>%
+  count(establishment_group, Label, name = "N") %>%
+  arrange(establishment_group, desc(N)) %>%
+  kable(col.names = c("Group", "Original label", "N"),
+        format.args = list(big.mark = ","),
+        caption = "Establishment-type labels and the group each is assigned to")
+```
+
+# Table 1
+
+```{r table1}
+fmt_n_pct <- function(n, total) sprintf("%s (%.1f)", format(n, big.mark = ","), 100 * n / total)
+
+cat_rows <- function(data, var, label) {
+  totals <- c(Overall = nrow(data), table(data$period))
+  data %>%
+    mutate(Category = as.character(.data[[var]]),
+           Category = replace_na(Category, "Missing"),
+           Category = factor(Category,
+                             levels = c(levels(factor(.data[[var]])), "Missing"))) %>%
+    count(Category, period, .drop = FALSE) %>%
+    group_by(Category) %>%
+    mutate(Overall = sum(n)) %>%
+    ungroup() %>%
+    pivot_wider(names_from = period, values_from = n, values_fill = 0) %>%
+    filter(Overall > 0 | Category != "Missing") %>%
+    transmute(
+      Characteristic = paste0("  ", Category),
+      Overall = fmt_n_pct(Overall, totals[["Overall"]]),
+      `2005–2014` = fmt_n_pct(`2005–2014`, totals[["2005–2014"]]),
+      `2015–2023` = fmt_n_pct(`2015–2023`, totals[["2015–2023"]])
+    ) %>%
+    { bind_rows(tibble(Characteristic = label, Overall = "", `2005–2014` = "",
+                       `2015–2023` = ""), .) }
+}
+
+age_rows <- function(data) {
+  summ <- function(d) c(
+    sprintf("%.1f (%.1f)", mean(d$age), sd(d$age)),
+    sprintf("%s [%s–%s]", median(d$age),
+            quantile(d$age, 0.25, type = 7), quantile(d$age, 0.75, type = 7))
+  )
+  o <- summ(data)
+  a <- summ(filter(data, period == "2005–2014"))
+  b <- summ(filter(data, period == "2015–2023"))
+  tibble(Characteristic = c("Age at case creation, mean (SD)", "Age at case creation, median [IQR]"),
+         Overall = o, `2005–2014` = a, `2015–2023` = b)
+}
+
+n_row <- tibble(
+  Characteristic = "N",
+  Overall = format(nrow(aim1), big.mark = ","),
+  `2005–2014` = format(sum(aim1$period == "2005–2014"), big.mark = ","),
+  `2015–2023` = format(sum(aim1$period == "2015–2023"), big.mark = ",")
+)
+
+table1 <- bind_rows(
+  n_row,
+  age_rows(aim1),
+  cat_rows(aim1, "age_group", "Age group, n (%)"),
+  cat_rows(aim1, "sex", "Sex, n (%)"),
+  cat_rows(aim1, "nationality", "Nationality, n (%)"),
+  cat_rows(aim1, "tramo", "FONASA tramo, n (%)"),
+  cat_rows(aim1, "macrozone", "Macrozone of residence, n (%)"),
+  cat_rows(aim1, "establishment_level", "Establishment level at case creation, n (%)")
+)
+
+kable(table1, align = c("l", "r", "r", "r"),
+      caption = "Table 1. Characteristics of the Aim 1 cohort, overall and by period (column percentages)")
+```
+
+# Figure 2: Age at case creation by year
+
+```{r fig2-mean-median}
+annual <- aim1 %>%
+  group_by(year) %>%
+  summarise(N = n(), Mean = mean(age), Median = median(age),
+            Q1 = quantile(age, 0.25), Q3 = quantile(age, 0.75), .groups = "drop")
+
+ggplot(annual, aes(x = year)) +
+  geom_ribbon(aes(ymin = Q1, ymax = Q3), fill = "grey85") +
+  geom_line(aes(y = Mean, linetype = "Mean"), linewidth = 0.8) +
+  geom_line(aes(y = Median, linetype = "Median"), linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(2005, 2023, 2)) +
+  labs(title = "Figure 2A. Mean and median age at case creation by year",
+       subtitle = "Shaded band: interquartile range",
+       x = "Calendar year", y = "Age (years)", linetype = NULL) +
+  theme_minimal()
+```
+
+```{r fig2-age-groups}
+age_shares <- aim1 %>%
+  count(year, age_group) %>%
+  group_by(year) %>%
+  mutate(Percent = 100 * n / sum(n)) %>%
+  ungroup()
+
+ggplot(age_shares, aes(x = year, y = Percent, fill = age_group)) +
+  geom_col(width = 0.85) +
+  scale_x_continuous(breaks = seq(2005, 2023, 2)) +
+  scale_fill_brewer(palette = "Blues", direction = -1) +
+  labs(title = "Figure 2B. Age-group composition by year",
+       x = "Calendar year", y = "Percent of cases", fill = "Age group") +
+  theme_minimal()
+
+age_shares %>%
+  select(year, age_group, Percent) %>%
+  mutate(Percent = round(Percent, 1)) %>%
+  pivot_wider(names_from = age_group, values_from = Percent, values_fill = 0) %>%
+  left_join(select(annual, year, N), by = "year") %>%
+  relocate(N, .after = year) %>%
+  mutate(year = as.character(year)) %>%
+  kable(col.names = c("Year", "N", age_labels),
+        format.args = list(big.mark = ","),
+        caption = "Percent of cases in each age group, by year")
+```
+
+# Supplement
+
+## Region (16 regions)
+
+```{r supp-region}
+aim1 %>%
+  mutate(Region = if_else(is.na(region_key), "Missing",
+                          paste0(region_key, " — ", coalesce(region, "Unmapped"))),
+         Macrozone = replace_na(as.character(macrozone), "Missing")) %>%
+  group_by(Macrozone, Region) %>%
+  summarise(N = n(), `Mean age` = round(mean(age), 1), .groups = "drop") %>%
+  mutate(Percent = round(100 * N / sum(N), 1), .after = N) %>%
+  arrange(Macrozone, suppressWarnings(as.numeric(str_extract(Region, "^[0-9]+")))) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Region of residence and assigned macrozone")
+```
+
+## Country of origin
+
+```{r supp-country}
+aim1 %>%
+  mutate(Country = replace_na(as.character(country_group), "Missing")) %>%
+  group_by(Country) %>%
+  summarise(N = n(),
+            `N 2005–2014` = sum(period == "2005–2014"),
+            `N 2015–2023` = sum(period == "2015–2023"),
+            `Mean age` = round(mean(age), 1), .groups = "drop") %>%
+  arrange(desc(N)) %>%
+  kable(format.args = list(big.mark = ","), caption = "Country of origin (grouped)")
+```
+
+## Establishment type (grouped)
+
+```{r supp-establishment}
+aim1 %>%
+  count(establishment_group, period) %>%
+  pivot_wider(names_from = period, values_from = n, values_fill = 0) %>%
+  mutate(Overall = `2005–2014` + `2015–2023`, .after = establishment_group) %>%
+  arrange(desc(Overall)) %>%
+  kable(col.names = c("Establishment type", "Overall", "2005–2014", "2015–2023"),
+        format.args = list(big.mark = ","),
+        caption = "Establishment type at case creation (grouped)")
+```
+
+## Missing region and tramo X
+
+Open question from the decision log: are people with missing region (code 0) and people in tramo X largely the same people?
+
+```{r region-tramo-x}
+aim1 %>%
+  mutate(Region = if_else(is.na(region_key), "Region missing", "Region recorded"),
+         Tramo = case_when(tramo == "X" ~ "Tramo X",
+                           is.na(tramo) ~ "Tramo missing",
+                           TRUE ~ "Tramo A–D")) %>%
+  count(Region, Tramo) %>%
+  pivot_wider(names_from = Tramo, values_from = n, values_fill = 0) %>%
+  kable(format.args = list(big.mark = ","), caption = "Missing region by tramo")
+```
