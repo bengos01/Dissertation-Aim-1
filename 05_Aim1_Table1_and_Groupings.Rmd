@@ -182,11 +182,19 @@ stopifnot(!anyDuplicated(region_lookup$region_key),
 # ---- Proposed groupings (edit here) --------------------------------
 
 # Age groups for description; age stays continuous in the models.
-age_breaks <- c(15, 20, 25, 35, 45, 66)
-age_labels <- c("15–19", "20–24", "25–34", "35–44", "45–65")
+# Five-year groups, as in Gonzalez-Valderrama et al. (2022), so the
+# age distribution is comparable with the published incidence paper.
+age_breaks <- c(seq(15, 60, 5), 66)
+age_labels <- c("15–19", "20–24", "25–29", "30–34", "35–39", "40–44",
+                "45–49", "50–54", "55–59", "60–65")
 
-# Macrozones by region code. Coquimbo (4) is sometimes placed in the
-# center; decide with the committee.
+# Regions north to south, as in Gonzalez-Valderrama et al. (2022).
+region_order <- c("15", "1", "2", "3", "4", "5", "13", "6", "7", "8",
+                  "16", "9", "14", "10", "11", "12")
+
+# Macrozones by region code, used only where 16 regions are too many
+# (year x region interactions). Coquimbo (4) is sometimes placed in
+# the center; decide with the committee.
 macrozone_map <- c(
   "15" = "North", "1" = "North", "2" = "North", "3" = "North", "4" = "North",
   "5" = "Center", "6" = "Center", "7" = "Center",
@@ -250,7 +258,8 @@ aim1 <- aim1 %>%
     tramo = toupper(trimws(cmd_carga_tramo_benef)),
     tramo = if_else(tramo %in% c("A", "B", "C", "D", "X"), tramo, NA_character_),
 
-    region = region_name,
+    region = if_else(is.na(region_key), NA_character_,
+                     paste0(coalesce(region_name, paste("Region", region_key)))),
     macrozone = unname(macrozone_map[region_key]),
 
     country_group = case_when(
@@ -275,6 +284,10 @@ aim1 <- aim1 %>%
     sex = factor(sex, levels = c("Male", "Female")),
     nationality = factor(nationality, levels = c("Chilean", "Foreign national")),
     tramo = factor(tramo, levels = c("B", "A", "C", "D", "X")),
+    region = factor(region,
+                    levels = unique(na.omit(c(
+                      region_lookup$region_name[match(region_order, region_lookup$region_key)],
+                      sort(unique(region[!is.na(region)])))))),
     macrozone = factor(macrozone,
                        levels = c("Metropolitana", "North", "Center", "South", "Austral")),
     country_group = factor(country_group,
@@ -292,14 +305,16 @@ stopifnot(all(is.na(aim1$region_key) | !is.na(aim1$macrozone)))
 
 Proposed groupings (to confirm with the committee):
 
-- **Age:** continuous in the models; 15–19, 20–24, 25–34, 35–44, 45–65 for description.
+- **Age:** continuous in the models.
 - **Sex:** male, female.
 - **Nationality:** Chilean, foreign national.
 - **FONASA tramo:** A, B, C, D, X (X kept as its own category).
-- **Region:** five macrozones for Table 1 and the models — North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes). The 16 regions are in the supplement. Region code 0 is missing.
+- **Age groups:** five-year groups (15–19 … 60–65), matching the published incidence paper (González-Valderrama et al., 2022).
+- **Region:** all 16 regions, listed north to south, in Table 1 and the main models, as in the incidence paper. Five macrozones — North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes) — only for the year × region interaction. Region code 0 is missing.
 - **Country of origin:** Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other; described only, not in the models.
 - **Establishment level and type:** described only (Aim 2).
 - **Reference groups for the models:** male, Chilean, tramo B (largest), Metropolitana.
+- **Period:** 2005–2014 vs 2015–2023 (matches Aim 3). The incidence paper used 2005–2008, 2009–2013, 2014–2018; year is continuous in the models either way.
 
 ## Group sizes
 
@@ -307,7 +322,8 @@ The smallest number of people in any single year shows whether a group can suppo
 
 ```{r group-sizes}
 size_vars <- c(sex = "Sex", nationality = "Nationality", tramo = "FONASA tramo",
-               macrozone = "Macrozone", country_group = "Country of origin")
+               region = "Region", macrozone = "Macrozone",
+               country_group = "Country of origin")
 
 map_dfr(names(size_vars), function(v) {
   aim1 %>%
@@ -380,6 +396,21 @@ age_rows <- function(data) {
          Overall = o, `2005–2014` = a, `2015–2023` = b)
 }
 
+# Median age by sex, as reported in the incidence paper.
+age_by_sex_rows <- function(data) {
+  med <- function(d) if (nrow(d) == 0) "—" else
+    sprintf("%s [%s–%s]", median(d$age), quantile(d$age, 0.25), quantile(d$age, 0.75))
+  map_dfr(c("Male", "Female"), function(s) {
+    d <- filter(data, sex == s)
+    tibble(Characteristic = paste0("  ", s),
+           Overall = med(d),
+           `2005–2014` = med(filter(d, period == "2005–2014")),
+           `2015–2023` = med(filter(d, period == "2015–2023")))
+  }) %>%
+    { bind_rows(tibble(Characteristic = "Median age [IQR] by sex", Overall = "",
+                       `2005–2014` = "", `2015–2023` = ""), .) }
+}
+
 n_row <- tibble(
   Characteristic = "N",
   Overall = format(nrow(aim1), big.mark = ","),
@@ -390,11 +421,12 @@ n_row <- tibble(
 table1 <- bind_rows(
   n_row,
   age_rows(aim1),
+  age_by_sex_rows(aim1),
   cat_rows(aim1, "age_group", "Age group, n (%)"),
   cat_rows(aim1, "sex", "Sex, n (%)"),
   cat_rows(aim1, "nationality", "Nationality, n (%)"),
   cat_rows(aim1, "tramo", "FONASA tramo, n (%)"),
-  cat_rows(aim1, "macrozone", "Macrozone of residence, n (%)"),
+  cat_rows(aim1, "region", "Region of residence (north to south), n (%)"),
   cat_rows(aim1, "establishment_level", "Establishment level at case creation, n (%)")
 )
 
@@ -431,7 +463,7 @@ age_shares <- aim1 %>%
 ggplot(age_shares, aes(x = year, y = Percent, fill = age_group)) +
   geom_col(width = 0.85) +
   scale_x_continuous(breaks = seq(2005, 2023, 2)) +
-  scale_fill_brewer(palette = "Blues", direction = -1) +
+  scale_fill_viridis_d(direction = -1) +
   labs(title = "Figure 2B. Age-group composition by year",
        x = "Calendar year", y = "Percent of cases", fill = "Age group") +
   theme_minimal()
@@ -450,7 +482,7 @@ age_shares %>%
 
 # Supplement
 
-## Region (16 regions)
+## Region and macrozone
 
 ```{r supp-region}
 aim1 %>%
@@ -460,9 +492,9 @@ aim1 %>%
   group_by(Macrozone, Region) %>%
   summarise(N = n(), `Mean age` = round(mean(age), 1), .groups = "drop") %>%
   mutate(Percent = round(100 * N / sum(N), 1), .after = N) %>%
-  arrange(Macrozone, suppressWarnings(as.numeric(str_extract(Region, "^[0-9]+")))) %>%
+  arrange(match(str_extract(Region, "^[0-9]+"), region_order)) %>%
   kable(format.args = list(big.mark = ","),
-        caption = "Region of residence and assigned macrozone")
+        caption = "Region of residence (north to south) and assigned macrozone")
 ```
 
 ## Country of origin
