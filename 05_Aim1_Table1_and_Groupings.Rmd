@@ -283,6 +283,8 @@ aim1 <- aim1 %>%
   mutate(
     sex = factor(sex, levels = c("Male", "Female")),
     nationality = factor(nationality, levels = c("Chilean", "Foreign national")),
+    # Tables list tramo A-D, X; the models use B (largest) as reference.
+    tramo_display = factor(tramo, levels = c("A", "B", "C", "D", "X")),
     tramo = factor(tramo, levels = c("B", "A", "C", "D", "X")),
     region = factor(region,
                     levels = unique(na.omit(c(
@@ -357,6 +359,8 @@ aim1 %>%
 
 # Table 1
 
+A single overall column, as in the published incidence paper (González-Valderrama et al., 2022), with period of case creation as rows. The same table split by period is in the supplement (Table S1).
+
 ```{r table1}
 fmt_n_pct <- function(n, total) sprintf("%s (%.1f)", format(n, big.mark = ","), 100 * n / total)
 
@@ -418,20 +422,37 @@ n_row <- tibble(
   `2015–2023` = format(sum(aim1$period == "2015–2023"), big.mark = ",")
 )
 
-table1 <- bind_rows(
+# Full version with period columns (shown in the supplement as Table S1).
+table_by_period <- bind_rows(
   n_row,
   age_rows(aim1),
   age_by_sex_rows(aim1),
   cat_rows(aim1, "age_group", "Age group, n (%)"),
   cat_rows(aim1, "sex", "Sex, n (%)"),
   cat_rows(aim1, "nationality", "Nationality, n (%)"),
-  cat_rows(aim1, "tramo", "FONASA tramo, n (%)"),
+  cat_rows(aim1, "tramo_display", "FONASA tramo, n (%)"),
   cat_rows(aim1, "region", "Region of residence (north to south), n (%)"),
   cat_rows(aim1, "establishment_level", "Establishment level at case creation, n (%)")
 )
 
-kable(table1, align = c("l", "r", "r", "r"),
-      caption = "Table 1. Characteristics of the Aim 1 cohort, overall and by period (column percentages)")
+# Table 1: overall column only, with period as rows.
+period_rows <- cat_rows(aim1, "period", "Period of case creation, n (%)")
+
+table1 <- table_by_period %>%
+  select(Characteristic, Overall)
+
+# Place the period rows right after the age rows (before age groups).
+insert_at <- which(table1$Characteristic == "Age group, n (%)") - 1
+table1 <- bind_rows(
+  table1[seq_len(insert_at), ],
+  select(period_rows, Characteristic, Overall),
+  table1[(insert_at + 1):nrow(table1), ]
+) %>%
+  filter(Characteristic != "N")
+
+kable(table1, align = c("l", "r"),
+      col.names = c("Characteristic", paste0("N = ", format(nrow(aim1), big.mark = ","))),
+      caption = "Table 1. Characteristics of the Aim 1 cohort, 2005–2023")
 ```
 
 # Figure 2: Age at case creation by year
@@ -481,6 +502,13 @@ age_shares %>%
 ```
 
 # Supplement
+
+## Table S1: Characteristics by period
+
+```{r table-s1}
+kable(table_by_period, align = c("l", "r", "r", "r"),
+      caption = "Table S1. Characteristics of the Aim 1 cohort by period of case creation (column percentages)")
+```
 
 ## Region and macrozone
 
