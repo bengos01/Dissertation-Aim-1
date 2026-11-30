@@ -28,7 +28,24 @@ Citation workflow:
 
 # Introduction
 
-[Develop from the dissertation proposal, using the current Aim 1 research question and only the citations needed for this paper.]
+<!--
+Introduction draft, 2026-11-30. Adapted and condensed from the dissertation proposal
+(Bengoa Proposal V6), Specific Aims and sections A.1–A.5, narrowed to Aim 1 and to the
+variables available in the extract (sex, nationality, FONASA income bracket, region).
+Proposal citations were carried over; duplicate EndNote records were mapped to the keys
+in references.bib (RN15->RN4, RN17->RN6, RN23->RN22, RN33->RN32, RN60->RN61; Penttilä->RN91).
+Square brackets mark items to check or decide.
+-->
+
+Non-affective psychotic disorders (NAPD), including schizophrenia and related conditions, are among the most disabling mental illnesses. Between 1990 and 2019, the number of people living with schizophrenia worldwide rose from 14.2 to 23.6 million, and disability-adjusted life years from 9.1 to 15.1 million [@RN45]; people with schizophrenia lose an estimated 13 to 15 years of life [@RN44]. These disorders usually begin with a first episode of psychosis (FEP), which typically marks the first contact with mental health services. The early course of illness is a critical period: most functional decline occurs in the first years, and longer delays between symptom onset and treatment are associated with poorer symptomatic and functional outcomes [@RN36; @RN38; @RN91; @RN51]. When in life a person is diagnosed, and who reaches care earlier or later, therefore matters for prognosis and for the design of early intervention services [@RN1; @RN38].
+
+The incidence and timing of psychosis are socially patterned. Men tend to have earlier onset and a higher risk than women [@RN46; @RN48; @RN22]; migrants have about twice the risk of NAPD of non-migrant populations [@RN32; @RN54]; and people living in socioeconomically deprived or unequal areas have higher incidence [@RN7; @RN8; @RN21]. Social position also shapes pathways to care: migrants and minoritized groups more often experience delayed or coercive entry into treatment and less contact with primary care [@RN49; @RN50; @RN52]. Age at diagnosis thus reflects both when illness begins and how quickly people reach services, and both may differ across social groups. Almost all of this evidence, however, comes from high-income countries in Europe and North America [@RN9; @RN6], and little is known about how these patterns appear in Latin America, where health systems, migration, and inequality differ [@RN10; @RN39].
+
+Chile offers an unusual opportunity to address this gap. It is a highly urbanized and socioeconomically unequal country [@RN57; @RN69] with a mixed health system in which the public *Fondo Nacional de Salud* (FONASA) covers most of the population and private insurers cover about a quarter, a structure long criticized for reproducing social and health inequities [@RN70]. International migration, mainly from Venezuela, Peru, Colombia, and Bolivia, has grown substantially, and migrants now make up close to 9% of the population [@RN69]. Since the mid-2000s, first-episode schizophrenia-spectrum disorders have been covered by Chile's universal health guarantee program (*Garantías Explícitas en Salud*, GES), which entitles people to timely psychiatric evaluation and treatment at no cost and requires every suspected case to be registered [@RN41]. These records form part of the Chile Mental Health Registry, which covers about 95% of the population, including migrants [@RN39].
+
+Studies using this registry have described the national incidence of NAPD, which peaks among men aged 15–19 years and varies across regions [@RN10], and early-life risk factors such as urbanicity and parental social deprivation [@RN86]. The median age at entry into the program has been reported at about 24 years, with men entering younger than women [@RN10; @RN41]. However, no study has examined how age at diagnosis has changed over the nearly two decades since the program began, or whether it differs by sex, migration status, income, and region. Earlier studies were designed around birth cohorts, a design in which the age of people diagnosed rises with calendar year by construction, so they could not address this question [confirm framing with Franco; cite if published].
+
+In this study, we used national registry data on people with a confirmed first episode of NAPD in Chile between 2005 and 2023 to (1) describe trends in age at diagnosis over time, (2) examine its associations with sex, nationality, FONASA income bracket, and region of residence, and (3) assess whether differences between these groups changed over the study period.
 
 # Methods
 
