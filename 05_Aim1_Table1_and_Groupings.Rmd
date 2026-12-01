@@ -297,15 +297,50 @@ aim1 <- aim1 %>%
 stopifnot(all(is.na(aim1$region_key) | !is.na(aim1$macrozone)))
 ```
 
-- **Age:** continuous; five-year groups (15–19 to 60–65) for description
-- **Sex:** male, female
-- **Nationality:** Chilean, foreign national
-- **FONASA tramo:** A, B, C, D, X
-- **Region:** 16 regions, north to south; region code 0 = missing
-- **Macrozone** (for year × region): North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes)
-- **Country of origin:** Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other
-- **Period:** 2005–2014, 2015–2023
-- **Reference groups:** male, Chilean, tramo B, Metropolitana
+```{r groupings-table}
+# Values as recorded in the registry (Aim 1 cohort), next to the proposed groups.
+recorded <- function(x, max_show = 8) {
+  v <- unique(trimws(as.character(x)))
+  n_missing <- sum(is.na(x) | trimws(as.character(x)) == "")
+  v <- v[!is.na(v) & v != ""]
+  num <- suppressWarnings(as.numeric(v))
+  v <- if (all(!is.na(num))) v[order(num)] else sort(v)
+  out <- if (length(v) <= max_show) paste(v, collapse = ", ") else
+    paste0(length(v), " values (", paste(head(v, 4), collapse = ", "), ", …)")
+  if (n_missing > 0) out <- paste0(out, "; missing: ", n_missing)
+  out
+}
+
+tibble(
+  Variable = c("Age at case creation", "Sex", "Nationality", "FONASA tramo",
+               "Region", "Country of origin", "Calendar year",
+               "Establishment level", "Establishment type"),
+  `Recorded in the registry` = c(
+    paste0(min(aim1$age), "–", max(aim1$age), " (single years)"),
+    recorded(aim1$cmd_sexo_benef),
+    recorded(aim1$cmd_cond_chile_extranj),
+    recorded(aim1$cmd_carga_tramo_benef),
+    recorded(aim1$cmd_cod_deis_regi_benef, max_show = 20),
+    recorded(aim1$cmd_cod_pais_origen),
+    paste0(min(aim1$year), "–", max(aim1$year)),
+    recorded(aim1$desc_nivel_estab_crea_caso),
+    recorded(aim1$desc_tipo_estab_crea_caso)
+  ),
+  `Proposed groups` = c(
+    "Continuous in models; 5-year groups for description (15–19 … 60–65)",
+    "Male, female",
+    "Chilean, foreign national",
+    "A, B, C, D, X (no change)",
+    "16 regions, north to south; code 0 = missing. Macrozones for year × region: North (15, 1, 2, 3, 4), Center (5, 6, 7), Metropolitana (13), South (16, 8, 9, 14, 10), Austral (11, 12)",
+    "Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other; code 0 = missing",
+    "Continuous in models; periods 2005–2014, 2015–2023",
+    "Primary, secondary, tertiary, unknown/not applicable",
+    "Hospital, COSAM, specialty outpatient (CRS/CDT), primary care, other/unknown (mapping below)"
+  ),
+  Reference = c("—", "Male", "Chilean", "B", "Metropolitana", "—", "—", "—", "—")
+) %>%
+  kable(caption = "Variables as recorded and proposed groups")
+```
 
 ## Group sizes
 
