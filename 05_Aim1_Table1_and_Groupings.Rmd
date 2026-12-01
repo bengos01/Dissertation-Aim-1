@@ -22,14 +22,6 @@ knitr::opts_chunk$set(
 )
 ```
 
-# Purpose
-
-This file sets the **analysis groupings** for Aim 1 and produces the draft **Table 1**, the **cohort flow** (Figure 1), and the **descriptive age figures** (Figure 2). Regression models come in the next file.
-
-The groupings below are proposals to review with the committee. Each one is defined in a single place (the `groupings` chunk), so changing a grouping means changing one line.
-
-All output is aggregate. Only the two file paths below need to change (the same paths as in 03c and 04).
-
 ```{r import-data, include=FALSE}
 # ============================================================
 # FILE PATHS — UPDATE BEFORE RUNNING ON THE REAL DATA
@@ -305,22 +297,17 @@ aim1 <- aim1 %>%
 stopifnot(all(is.na(aim1$region_key) | !is.na(aim1$macrozone)))
 ```
 
-Proposed groupings (to confirm with the committee):
-
-- **Age:** continuous in the models.
-- **Sex:** male, female.
-- **Nationality:** Chilean, foreign national.
-- **FONASA tramo:** A, B, C, D, X (X kept as its own category).
-- **Age groups:** five-year groups (15–19 … 60–65), matching the published incidence paper (González-Valderrama et al., 2022).
-- **Region:** all 16 regions, listed north to south, in Table 1 and the main models, as in the incidence paper. Five macrozones — North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes) — only for the year × region interaction. Region code 0 is missing.
-- **Country of origin:** Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other; described only, not in the models.
-- **Establishment level and type:** described only (Aim 2).
-- **Reference groups for the models:** male, Chilean, tramo B (largest), Metropolitana.
-- **Period:** 2005–2014 vs 2015–2023 (matches Aim 3). The incidence paper used 2005–2008, 2009–2013, 2014–2018; year is continuous in the models either way.
+- **Age:** continuous; five-year groups (15–19 to 60–65) for description
+- **Sex:** male, female
+- **Nationality:** Chilean, foreign national
+- **FONASA tramo:** A, B, C, D, X
+- **Region:** 16 regions, north to south; region code 0 = missing
+- **Macrozone** (for year × region): North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, La Araucanía, Los Ríos, Los Lagos), Austral (Aysén, Magallanes)
+- **Country of origin:** Chile, Venezuela, Peru, Colombia, Haiti, Bolivia, Other
+- **Period:** 2005–2014, 2015–2023
+- **Reference groups:** male, Chilean, tramo B, Metropolitana
 
 ## Group sizes
-
-The smallest number of people in any single year shows whether a group can support a year × group interaction.
 
 ```{r group-sizes}
 size_vars <- c(sex = "Sex", nationality = "Nationality", tramo = "FONASA tramo",
@@ -342,7 +329,7 @@ map_dfr(names(size_vars), function(v) {
     mutate(Variable = size_vars[[v]], .before = 1)
 }) %>%
   kable(format.args = list(big.mark = ","),
-        caption = "Group sizes overall and by year (smallest annual N counts only years with at least one person)")
+        caption = "Group sizes overall and by year")
 ```
 
 ## Establishment type mapping
@@ -358,8 +345,6 @@ aim1 %>%
 ```
 
 # Table 1
-
-A single overall column, as in the published incidence paper (González-Valderrama et al., 2022), with period of case creation as rows. The same table split by period is in the supplement (Table S1).
 
 ```{r table1}
 fmt_n_pct <- function(n, total) sprintf("%s (%.1f)", format(n, big.mark = ","), 100 * n / total)
@@ -422,7 +407,7 @@ n_row <- tibble(
   `2015–2023` = format(sum(aim1$period == "2015–2023"), big.mark = ",")
 )
 
-# Full version with period columns (shown in the supplement as Table S1).
+# Version with period columns (possible table).
 table_by_period <- bind_rows(
   n_row,
   age_rows(aim1),
@@ -501,16 +486,14 @@ age_shares %>%
         caption = "Percent of cases in each age group, by year")
 ```
 
-# Supplement
-
-## Table S1: Characteristics by period
+# Possible table: characteristics by period
 
 ```{r table-s1}
 kable(table_by_period, align = c("l", "r", "r", "r"),
-      caption = "Table S1. Characteristics of the Aim 1 cohort by period of case creation (column percentages)")
+      caption = "Characteristics of the Aim 1 cohort by period (column percentages)")
 ```
 
-## Region and macrozone
+# Possible table: region and macrozone
 
 ```{r supp-region}
 aim1 %>%
@@ -525,7 +508,7 @@ aim1 %>%
         caption = "Region of residence (north to south) and assigned macrozone")
 ```
 
-## Country of origin
+# Possible table: country of origin
 
 ```{r supp-country}
 aim1 %>%
@@ -539,7 +522,7 @@ aim1 %>%
   kable(format.args = list(big.mark = ","), caption = "Country of origin (grouped)")
 ```
 
-## Establishment type (grouped)
+# Possible table: establishment type
 
 ```{r supp-establishment}
 aim1 %>%
@@ -552,9 +535,7 @@ aim1 %>%
         caption = "Establishment type at case creation (grouped)")
 ```
 
-## Missing region and tramo X
-
-Open question from the decision log: are people with missing region (code 0) and people in tramo X largely the same people?
+# Check: missing region and tramo X
 
 ```{r region-tramo-x}
 aim1 %>%
