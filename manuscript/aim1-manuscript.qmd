@@ -114,7 +114,7 @@ The Human Research Protection Program of the CUNY Graduate School of Public Heal
 
 ## Statistical analysis
 
-We described the cohort overall using counts and percentages for categorical variables and means, standard deviations, medians, and interquartile ranges for age, including median age by sex and the distribution across the two periods (Table 1). For description, age was grouped in five-year bands (15–19 to 60–65), as in the national incidence study [@RN10]. We plotted mean and median age at diagnosis by calendar year, overall and by each characteristic.
+No sample size calculation was performed, as all eligible individuals in the registry were included. We described the cohort using counts and percentages for categorical characteristics and means, standard deviations, medians, and interquartile ranges for age (Table 1). For description, age was grouped in five-year bands (15–19 to 60–65), as in the national incidence study [@RN10]. We plotted mean and median age at diagnosis by calendar year, overall and by each characteristic (Figure 2).
 
 We then fit four sets of linear regression models with age at diagnosis as the outcome:
 
