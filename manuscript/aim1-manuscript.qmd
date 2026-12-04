@@ -110,7 +110,7 @@ Overall, [n (%)] people had missing data on at least one characteristic included
 
 ## Ethics
 
-The Human Research Protection Program of the CUNY Graduate School of Public Health and Health Policy determined that this study did not constitute human subjects research (determination dated July 14, 2026). Data were de-identified before being provided to the study team [and were obtained under the Memorandum of Understanding between Columbia University and the Chilean Ministry of Health; confirm with Jeanette, and whether a Columbia IRB protocol also covers this extract], and informed consent was not required.
+The Human Research Protection Program of the CUNY Graduate School of Public Health and Health Policy determined that this study did not constitute human subjects research (determination dated July 14, 2026). Data were obtained under a Memorandum of Understanding between Columbia University and the Chilean Ministry of Health and were de-identified before being provided to the study team; informed consent was not required. <!-- Assumed (Jeanette runs the data at Columbia); Jeanette to confirm the agreement and whether a Columbia IRB protocol number should be added, as in RN96. -->
 
 ## Statistical analysis
 
