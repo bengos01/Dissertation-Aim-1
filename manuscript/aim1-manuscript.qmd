@@ -138,7 +138,37 @@ We conducted several sensitivity analyses to assess whether the temporal trend c
 
 <!-- For the Discussion (moved from Introduction): In Canada, the Prevention and Early Intervention Program for Psychoses (PEPP) halved the median DUP from 26 to 12 weeks, with 75% of patients achieving remission within one year [@RN1]. Possible explanations for any trend: expanded access/earlier detection; population aging; migration; changes in how and where people first enter care. -->
 
-[Draft after results are available. Use Notion for brief interpretation notes and decisions, then write the manuscript prose here.]
+**[DRAFT OUTLINE — fill in after results are available]**
+
+1. **Main findings.** [One paragraph: direction and size of the trend in age at diagnosis (Models 1 and 3); which characteristics were associated with age at diagnosis (Model 2); whether group differences changed over time (Model 4).]
+
+2. **Comparison with prior work.** [Chile: median age at entry ~24 years in earlier registry studies [@RN10; @RN41], with men younger than women. International: studies of age at onset or first contact over time (literature to add). Why earlier registry studies could not examine this trend (birth-cohort designs; see note above, confirm with Franco).]
+
+3. **Possible explanations for the trend.** [Discuss each, and what the sensitivity analyses showed:
+   (a) changes in access and detection — GES from 2005 and free public care for all FONASA beneficiaries from 2022 [@RN95], which could bring people into care earlier or bring in older people who were previously untreated;
+   (b) population aging [@RN69] — an older population could raise mean age at diagnosis without any change in who is diagnosed (age-specific rates would separate this; future work);
+   (c) migration [@RN94] — results among non-migrants only;
+   (d) changes in registration or case capture — early under-reporting, changes in confirmation over time, people first treated privately entering the public registry later;
+   (e) the partial first year (2005) and the shape of the trend (categorical and spline year).]
+
+4. **Social patterning.** [Sex, migration status, FONASA bracket, and region/latitude: link back to Introduction ¶2 (earlier onset in men; delayed or coercive pathways among migrants; socioeconomic disadvantage) and to the regional pattern in incidence [@RN10]. Note the older age of people with missing region and in Araucanía.]
+
+5. **Implications for early intervention.** [Diagnosis at older ages means intervention may start after the critical period [@RN36; @RN38]; equity of the GES program across groups and regions; example of what early detection efforts achieved elsewhere (PEPP note above) [@RN1].]
+
+6. **Strengths and limitations.** (Draft below.)
+
+7. **Future research.** [Age-specific rates with population denominators; pathways to care and setting of first diagnosis (Aim 2); intersectional analysis (Aim 3); linkage to private-sector data.]
+
+8. **Conclusion.** [2–3 sentences.]
+
+## Strengths and limitations
+
+[DRAFT — adapted from the proposal (C.1.6); revise once results are in.]
+
+This study used a national, legally mandated registry covering nearly two decades of first-episode psychosis care in Chile, with diagnoses confirmed by a psychiatrist after six months of follow-up, providing one of the few population-level sources of data on NAPD in the Global South [@RN39; @RN10]. Unlike earlier studies of this registry that followed birth cohorts, our design did not restrict the cohort by year of birth, which allowed us to examine how age at diagnosis changed over time.
+
+This study also has several limitations. First, the registry captures only people treated in the public health sector, which covers approximately 80% of the population [@RN96]; people treated in the private sector, those who never had contact with formal services, and undocumented migrants who did not seek care are not represented, and people first treated privately who later entered the public system may appear at older ages. Second, age at diagnosis was recorded in completed years at the creation of the GES case, which precedes diagnostic confirmation and does not capture age at onset or the duration of untreated psychosis; analyses therefore rely on the accuracy of the age recorded in the registry. Third, ethnicity, education, occupation, and insurance type beyond the FONASA income bracket were not available, so the observed associations may reflect incomplete adjustment for relevant social, clinical, or structural characteristics. Fourth, migration status was derived from the registry's nationality and country-of-origin fields; migrants who had become Chilean citizens may have been classified as non-migrants, and the small number of migrants limited analyses by country of origin. Fifth, region of residence was missing for about 9% of the cohort, and people with missing region were older on average; although results were compared with multiple imputation, both approaches assume data are missing at random. Sixth, apparent changes over time could reflect changes in case capture, registration, or confirmation rather than true changes in the timing of diagnosis, including under-reporting in the early years of the program [CHECK: confirmation rates by year in 03b dropped to ~41% in 2022–2023]. Finally, findings are specific to Chile and may not generalize to countries with different mental health service structures and access mechanisms.
+
 
 # References
 
