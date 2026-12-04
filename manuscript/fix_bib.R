@@ -24,3 +24,9 @@ fix_line <- function(line) {
 bib[is_author] <- vapply(bib[is_author], fix_line, character(1), USE.NAMES = FALSE)
 writeLines(bib, bib_file, useBytes = TRUE)
 message("Fixed organization authors in ", bib_file)
+
+# Keep surname particles (e.g., "van der Ven") in short citations: citeproc
+# otherwise prints "Ven et al." Wrap "van der Ven" as one surname.
+bib <- readLines(bib_file, encoding = "UTF-8", warn = FALSE)
+bib <- gsub("van der Ven, ", "{van der Ven}, ", bib, fixed = TRUE)
+writeLines(bib, bib_file, useBytes = TRUE)
