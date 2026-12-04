@@ -25,6 +25,7 @@ The official manuscript source is `manuscript/aim1-manuscript.qmd`.
 | `03c_Validation_Checks.Rmd` | Count check against the urbanicity paper (14,410), the 2005 half year, and trend by country of origin | Ready to run |
 | `04_Aim1_Descriptives_and_Trends.Rmd` | Option B Table 1 and descriptive age trends | Date fix (2026-11-10) and coding updates (2026-11-20); re-run on real data |
 | `05_Aim1_Table1_and_Groupings.Rmd` | Proposed analysis groupings (age groups, macrozones, country and establishment groups, reference categories), Table 1 by period, cohort-flow numbers, and age-by-year figures | Ready to run (groupings to confirm with committee) |
+| `06_Aim1_Models.Rmd` | Aim 1 models: unadjusted and adjusted trend, adjusted correlates, year × characteristic interactions (latitude for region), adjusted means, model checks, and sensitivity analyses (excluding 2005, non-migrants, categorical/spline year, median regression, multiple imputation, latitude, unadjusted interactions); missing-data summary and migration cross-tab | Tested on synthetic data; to send to Jeanette |
 
 **Aim 1 cohort (Option B):** records with `ipd_cofirmado = SI` and `ipd_descartado = NO`; each person's earliest such record; then calendar years 2005–2023 and ages 15–65. Expected: 22,471 people before restrictions, 20,388 after.
 
