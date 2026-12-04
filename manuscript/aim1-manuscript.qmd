@@ -104,9 +104,9 @@ The level (primary, secondary, or tertiary) and type of the establishment where 
 
 ### Missing data
 
-Overall, [n (%)] people had missing data on at least one characteristic, almost entirely region of residence (recorded as code 0, which we treated as missing). FONASA bracket X (9.2%), which indicates that the bracket was not recorded, was kept as a separate category. The main analyses used complete cases, as in prior studies of this registry [@RN10]. Because people with missing region were older on average, we repeated the analyses using multiple imputation as a sensitivity analysis [specify the imputation model (including age at diagnosis and calendar year), the number of imputations, and pooling by Rubin's rules].
+Overall, [n (%)] people had missing data on at least one characteristic, almost entirely region of residence (recorded as code 0, which we treated as missing). FONASA bracket X (9.2%), which indicates that the bracket was not recorded, was kept as a separate category. The main analyses used complete cases, as in prior studies of this registry [@RN10]. Because people with missing region were older on average (mean age about 34 vs 29 years), we repeated the analyses using multiple imputation as a sensitivity analysis [specify the imputation model (including age at diagnosis and calendar year), the number of imputations, and pooling by Rubin's rules].
 
-<!-- FILL IN: overall n (%) missing region, country of origin, or nationality in the analytic cohort; add this count to 06 for Jeanette's run. Known so far: region code 0 = 9.4%; country of origin missing for 40 people; nationality for 3. Region 0 pending verification against DESCONOCIDO labels. Check overlap between region 0 and tramo X. -->
+<!-- FILL IN: overall n (%) missing region, country of origin, or nationality in the analytic cohort; add this count to 06 for Jeanette's run. Known so far: region code 0 = 1,914 (9.4%), mean age ~34.1 vs ~28.7 in other regions (weighted from annual means in real-data 04; replace with exact values from 06); country of origin missing for 40 people; nationality for 3. Region 0 pending verification against DESCONOCIDO labels. Check overlap between region 0 and tramo X. -->
 
 ## Ethics
 
