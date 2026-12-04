@@ -32,6 +32,7 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 | 2026-12-04 | Outcome named "age at diagnosis" (age at case creation); prior registry papers called the same measure age at first contact (RN10) or at entry (RN41). | Consistent naming across the paper; caveat stated in Methods. | Methods | — |
 | 2026-12-04 | Methods restructured to follow the registry papers: Data source and study population → Measures (incl. Missing data) → Ethics → Statistical analysis. Record counts, repeat records, Options A–C, and label merging moved to supplement notes. | RN96, RN10, Sawada structure. | Manuscript | — |
 | 2026-12-04 | Interaction models (year × characteristic, one at a time) are added to the adjusted trend model (Model 3), rather than the proposal's Equation 1.4 (year + one characteristic + interaction only). Unadjusted group trends are shown in Figure 2. | Protects against confounding if characteristics overlap (e.g., migrants by region/tramo; region 0 and tramo X), which is not yet known; if they don't overlap, adjusted and unadjusted results will be similar. Compare both in `06`. | Methods; `06` | To mention to committee |
+| 2026-12-04 | No ages 10–65 sensitivity analysis; 14,410 comparison kept as an internal check (03c), not reported in the Methods. | Ages 15–65 are justified in the Methods (proposal rationale); the count comparison was an internal validation suggested by Franco. | Methods | — |
 
 ## Current real-data findings
 
