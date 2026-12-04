@@ -94,14 +94,9 @@ Calendar year was the year of the index record's creation date, modeled as a con
 
 ### Individual and structural characteristics
 
-The individual and structural characteristics available in the registry, identified in the literature as social and structural determinants of mental health inequities, were included as covariates:
+The individual and structural characteristics available in the registry, identified in the literature as social and structural determinants of mental health inequities, were included as covariates. Sex was recorded as male or female. Nationality was recorded as Chilean or foreign national; country of origin was used descriptively and to stratify the trend analysis. FONASA income bracket (*tramo*) was recorded as A, B, C, D, or X; brackets A–D rise with household income [confirm definitions and the meaning of tramo X], and tramo X was kept as a separate category. Region of residence was coded as the 16 administrative regions of Chile, listed north to south as in prior work with this registry [@RN10], and entered as 16 categories in the main models. For the year × region interaction, regions were grouped into five macrozones: North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, Araucanía, Los Ríos, Los Lagos), and Austral (Aysén, Magallanes) [confirm whether Coquimbo belongs in North or Center]. Establishment level and type at case creation are described for context and are the focus of Aim 2.
 
-- **Sex**, as recorded in the registry (male or female).
-- **Nationality**, Chilean or foreign national, as recorded in the registry. Country of origin was used descriptively and to stratify the trend analysis.
-- **FONASA income bracket** (*tramo*): A, B, C, D, and X. Brackets A–D rise with household income [confirm definitions and the meaning of tramo X]. Tramo X was kept as a separate category.
-- **Region of residence**: the 16 administrative regions of Chile, listed north to south, as in prior work with this registry [@RN10]. Region was entered as 16 categories in the main models. For the year × region interaction, regions were grouped into five macrozones: North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, Araucanía, Los Ríos, Los Lagos), and Austral (Aysén, Magallanes) [confirm whether Coquimbo belongs in North or Center].
-
-Establishment level and type at case creation are described for context and are the focus of Aim 2. Establishment-type labels that differed only by a trailing abbreviation (for example, *Centro de Referencia de Salud* and *Centro de Referencia de Salud (CRS)*) were merged.
+<!-- Supplement: establishment-type labels that differed only by a trailing abbreviation (e.g., Centro de Referencia de Salud and Centro de Referencia de Salud (CRS)) were merged. -->
 
 ### Missing data
 
