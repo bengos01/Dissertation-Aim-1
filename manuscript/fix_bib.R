@@ -30,3 +30,9 @@ message("Fixed organization authors in ", bib_file)
 bib <- readLines(bib_file, encoding = "UTF-8", warn = FALSE)
 bib <- gsub("van der Ven, ", "{van der Ven}, ", bib, fixed = TRUE)
 writeLines(bib, bib_file, useBytes = TRUE)
+
+# Tidy fields EndNote exports oddly for specific records.
+bib <- readLines(bib_file, encoding = "UTF-8", warn = FALSE)
+bib <- sub("volume = {Volume 71 - 2026},", "volume = {71},\n   pages = {1608806},\n   DOI = {10.3389/ijph.2026.1608806},", bib, fixed = TRUE)
+bib <- sub("note = {doi: 10.1016/j.lana.2026.101721},", "pages = {101721},", bib, fixed = TRUE)
+writeLines(bib, bib_file, useBytes = TRUE)

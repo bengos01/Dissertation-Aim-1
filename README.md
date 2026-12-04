@@ -53,3 +53,10 @@ See `documentation/analysis-decisions.md` for decisions, open questions, and nex
 ## Data protection
 
 Do not upload individual-level, identifiable, restricted, or sensitive research data to GitHub, even though this repository is private. The `.gitignore` excludes common data formats, the contents of local data folders, rendered HTML files, and other temporary/local files.
+
+## Lookup files
+
+| File | Purpose |
+|---|---|
+| `documentation/region_latitude.csv` | Midpoint latitude (degrees south) of each region's mainland territory, for the year × latitude interaction. Public geographic data (force-added; `.csv` is otherwise ignored). |
+| `documentation/make_region_latitude.R` | Rebuilds the latitude file from the chilemapas package data (INE-derived boundaries). |
