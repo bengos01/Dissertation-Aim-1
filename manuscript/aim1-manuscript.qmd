@@ -53,7 +53,7 @@ The national registry created under GES makes Chile one of the few countries in 
 
 <!-- For Discussion (confirm with Franco first): the urbanicity study [@RN86] followed people born 1992–2012, so the ages at which they could be diagnosed rose with calendar year by design; it could not address trends in age at diagnosis. -->
 
-This study uses data from the Chilean FONASA FEP registry, which covers people treated in the public sector, to (1) describe trends in age at diagnosis of a first episode of NAPD between 2005 and 2023; (2) examine how age at diagnosis varies across individual (sex, migration status, and FONASA income bracket) and structural (region of residence) characteristics; and (3) assess whether differences between these groups changed over the study period.
+This study uses data from the Chilean First Episode of Psychosis (FEP) Registry, which covers people treated in the public sector, to (1) describe trends in age at diagnosis of a first episode of NAPD between 2005 and 2023; (2) examine how age at diagnosis varies across individual (sex, migration status, and FONASA income bracket) and structural (region of residence) characteristics; and (3) assess whether differences between these groups changed over the study period.
 
 # Methods
 
@@ -66,7 +66,7 @@ confirm. All counts come from real-data outputs 03a, 03b, and 04; re-check them 
 
 ## Study design and setting
 
-We conducted a retrospective, population-based cohort study of people with a confirmed first episode of NAPD registered in Chile's public health system between 2005 and 2023. Since 2005, Chile's *Garantías Explícitas en Salud* (GES) program has guaranteed access, timeliness, and financial protection for a set of prioritized conditions, including first-episode schizophrenia-spectrum disorders [@RN41]. The GES law was passed in 2004 [@RN92], and the guarantee for this condition took effect on July 1, 2005 [@RN93]. Suspected cases are registered as GES cases in the *Sistema de Información para la Gestión de Garantías en Salud* (SIGGES), are evaluated by a psychiatrist within 30 days, and are followed for six months, after which the diagnosis is confirmed or ruled out.
+We conducted a retrospective population-based cohort study using the Chilean First Episode of Psychosis (FEP) Registry, mandated under Chile's universal health coverage program and part of the Chile Mental Health Registry (CMHR) [@RN39; @RN96]. The study population included individuals aged 15 to 65 years with a confirmed FEP (ICD-10 F20–F29) registered in the public health system between January 1, 2005, and December 31, 2023. Since July 1, 2005, first-episode schizophrenia-spectrum disorders have been a guaranteed condition under Chile's *Garantías Explícitas en Salud* (GES) program, which ensures access, timeliness, and financial protection [@RN41; @RN93]. Suspected cases are registered as GES cases in the *Sistema de Información para la Gestión de Garantías en Salud* (SIGGES), are evaluated by a psychiatrist within 30 days, and are followed for six months, after which the diagnosis is confirmed or ruled out.
 
 ## Data source
 
