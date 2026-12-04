@@ -116,12 +116,7 @@ The Human Research Protection Program of the CUNY Graduate School of Public Heal
 
 No sample size calculation was performed, as all eligible individuals in the registry were included. We described the cohort using counts and percentages for categorical characteristics and means, standard deviations, medians, and interquartile ranges for age (Table 1). For description, age was grouped in five-year bands (15–19 to 60–65), as in the national incidence study [@RN10]. We plotted mean and median age at diagnosis by calendar year, overall and by each characteristic (Figure 2).
 
-We then fit four sets of linear regression models with age at diagnosis as the outcome:
-
-1. **Unadjusted trend:** calendar year only.
-2. **Adjusted associations without time:** sex, nationality, FONASA bracket, and region, without calendar year, to estimate the cross-sectional association of each characteristic with age at diagnosis.
-3. **Adjusted trend:** model 2 plus calendar year, to estimate the annual change in age at diagnosis net of changes in cohort composition.
-4. **Effect modification by time:** model 3 plus an interaction between calendar year and one characteristic at a time, fit separately for each characteristic, to test whether differences between groups changed over the study period.
+We then fit four sets of linear regression models with age at diagnosis as the outcome. First, we estimated the unadjusted trend by regressing age at diagnosis on calendar year. Second, we estimated the association of each characteristic with age at diagnosis in a model including sex, migration status, FONASA income bracket, and region of residence, without calendar year. Third, we added calendar year to this model to estimate the annual change in age at diagnosis net of changes in the composition of the cohort. Finally, to test whether differences between groups changed over the study period, we added an interaction between calendar year and one characteristic at a time to the third model; for region, calendar year was interacted with regional latitude.
 
 Reference categories were male, Chilean, FONASA bracket B (the largest group), and the Metropolitan Region. From models 3 and 4 we estimated model-based mean ages and between-group contrasts by calendar year, with 95% confidence intervals. We used heteroskedasticity-consistent (HC3) standard errors [confirm] and assessed linearity of the year effect, residual distributions, and collinearity (variance inflation factors). Analyses were conducted in R version [x.x.x] using [list packages, e.g., tidyverse, sandwich, marginaleffects]. All code is available at [repository link, if made public].
 
