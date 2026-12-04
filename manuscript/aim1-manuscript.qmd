@@ -58,50 +58,60 @@ This study uses data from the Chilean First Episode of Psychosis (FEP) Registry,
 # Methods
 
 <!--
-Methods draft, 2026-11-20. Reflects the decisions in documentation/analysis-decisions.md
-(Option B cohort; code 0 = missing; tramo X kept). Square brackets mark items still to
-confirm. All counts come from real-data outputs 03a, 03b, and 04; re-check them after the
-04 re-run and the 03c validation checks.
+Methods restructured 2026-12-03 to follow the Chile registry papers (Rodriguez et al. 2027
+[RN96]; González-Valderrama et al. 2022 [RN10]; Sawada thesis): data source and study
+population first, then measures, ethics, and statistical analysis. Wording is drawn from
+Sofia's proposal (section C.1) where possible. Square brackets mark items still to confirm.
+Counts come from real-data outputs 03a, 03b, and 04; re-check after the 03c/04/05 re-runs.
+Moved out of the main text (candidates for the supplement):
+- record-level counts: the extract contained 53,611 records for 49,839 people; repeat records
+  were a median of about 3 years apart; no record was both confirmed and discarded, and the
+  status variables had no missing values.
+- the comparison with alternative cohort definitions (earliest record of any status, Option A;
+  earliest non-discarded record, Option C), and the number of people whose index record came
+  after an earlier unconfirmed or discarded case (02, section 7).
 -->
 
-## Study design and setting
+## Data source and study population
 
-We conducted a retrospective population-based cohort study using the Chilean First Episode of Psychosis (FEP) Registry, mandated under Chile's universal health coverage program and part of the Chile Mental Health Registry (CMHR) [@RN39; @RN96]. The study population included individuals aged 15 to 65 years with a confirmed FEP (ICD-10 F20–F29) registered in the public health system between January 1, 2005, and December 31, 2023. Since July 1, 2005, first-episode schizophrenia-spectrum disorders have been a guaranteed condition under Chile's *Garantías Explícitas en Salud* (GES) program, which ensures access, timeliness, and financial protection [@RN41; @RN93]. Suspected cases are registered as GES cases in the *Sistema de Información para la Gestión de Garantías en Salud* (SIGGES), are evaluated by a psychiatrist within 30 days, and are followed for six months, after which the diagnosis is confirmed or ruled out.
+We conducted a retrospective population-based cohort study using the Chilean First Episode of Psychosis (FEP) Registry, mandated under Chile's universal health coverage program and part of the Chile Mental Health Registry (CMHR) [@RN39; @RN96]. Since July 1, 2005, first-episode schizophrenia-spectrum disorders have been a guaranteed condition under Chile's *Garantías Explícitas en Salud* (GES) program, which ensures access, timeliness, and financial protection [@RN41; @RN93]. The FEP Registry is part of the centralized GES information system, the *Sistema de Información para la Gestión de Garantías en Salud* (SIGGES). Under GES, all suspected cases of non-affective FEP are registered nationally, with mandatory evaluation by a psychiatrist within 30 days and six months of follow-up, after which the diagnosis is confirmed or discarded. Confirmed cases met clinical diagnostic criteria for NAPD (International Classification of Diseases, 10th Revision [ICD-10], F20–F29), whether they first presented to primary, secondary, or tertiary care [@RN10; @RN96]. The registry captures individuals treated in the public health sector, which covers approximately 80% of the Chilean population [@RN96].
 
-## Data source
+We used a de-identified, record-level extract of the registry provided by [the Chilean Ministry of Health; confirm provider, data agreement, and extract date]. Each record represents one GES case and includes a pseudonymized person identifier, the date the case was created, age in completed years at case creation, the case's confirmation and discard status, beneficiary characteristics (sex, nationality, country of origin, FONASA income bracket, and region of residence), and the level and type of the establishment where the case was created. Ethnicity, education, and occupation were not recorded. [Confirm whether beneficiary characteristics are recorded at case creation or at extraction.]
 
-We used a de-identified, record-level extract of GES first-episode psychosis cases provided by [the Fondo Nacional de Salud (FONASA) / Ministry of Health; confirm provider and extract date]. The registry is part of the Chile Mental Health Registry, which records by law every person diagnosed with one of the prioritized GES conditions and covers about 95% of the population, including migrants [@RN39]. Registry data of this kind have been used to estimate the incidence of NAPD in Chile [@RN10] and to study early-life risk factors for psychosis [@RN86]. Each record represents one GES case and includes a pseudonymized person identifier, the date the case was created, age in completed years at case creation, the case's confirmation and discard status, beneficiary characteristics (sex, nationality, country of origin, FONASA income bracket, region), and the level and type of the establishment where the case was created. The extract does not include ethnicity, education, or occupation. [Confirm registry coverage, whether private-sector (ISAPRE) cases are included, and whether beneficiary variables are recorded at case creation or at extraction.]
-
-The extract contained 53,611 records for 49,839 people. Of these, 3,392 people had more than one record; repeat records were a median of about 3 years apart, consistent with separate GES cases rather than duplicate entries. No record was both confirmed and discarded, and the status variables had no missing values.
-
-## Analytic cohort
-
-We kept records that were confirmed (`ipd_cofirmado` = yes) and not discarded (`ipd_descartado` = no), and selected each person's earliest such record as the index record. This yielded 22,471 people. We then restricted the cohort to index records created between January 1, 2005, and December 31, 2023, and to people aged 15–65 years at case creation. We excluded 2,083 people: 636 outside the calendar window only, 1,403 outside the age range only (966 younger than 15 and 437 older than 65), and 44 outside both. The final analytic cohort comprised 20,388 people (Figure 1 [flow diagram to add]).
-
-The index record is the first *confirmed* GES case, which can come after an earlier unconfirmed or discarded case for the same person [report the number with an earlier non-confirmed record, from 02, section 7]. We compared this definition with two alternatives — the earliest non-discarded record (Option C) and the earliest record of any status (Option A) — and chose it because it restricts the cohort to diagnostically confirmed cases and dates each case at the record that was confirmed. We did not restrict the cohort by birth year, because a birth-cohort design makes age at diagnosis rise with calendar year by construction and would prevent study of the temporal trend.
+The study population included individuals aged 15 to 65 years with a confirmed FEP registered between January 1, 2005, and December 31, 2023. Because some people had more than one GES case, we selected each person's earliest record that was confirmed and not discarded as the index record. The study period began in 2005, when the GES guarantee for this condition took effect, and ended in 2023, the last year of complete data. Individuals younger than 15 years were excluded because psychotic disorders are rare before age 14, with incidence increasing in mid-adolescence and peaking in early adulthood, when most FEP cases occur [@RN90; @RN88]. Those older than 65 years were excluded to reduce misclassification from organic or late-life causes of psychosis [@RN80]. Of 22,471 people with a confirmed index record, we excluded 2,083: 636 outside the study period only, 1,403 outside the age range only (966 younger than 15 and 437 older than 65), and 44 outside both. The final analytic cohort comprised 20,388 people (Figure 1 [flow diagram to add]). We did not restrict the cohort by birth year, because in a birth-cohort design age at diagnosis rises with calendar year by construction, which would prevent study of the temporal trend.
 
 ## Measures
 
 ### Outcome
 
-The outcome was age at diagnosis, operationalized as age in completed years at the creation of the index GES case (`edad_ano_creacion_caso`) and analyzed as a continuous variable. Case creation marks entry into the GES pathway and precedes diagnostic confirmation; we refer to it as age at diagnosis throughout [confirm wording with committee; the interval between case creation and confirmation is not available in the extract].
+The primary outcome was age at diagnosis, as recorded in the registry at the creation of the index GES case (`edad_ano_creacion_caso`), in completed years. Because age is routinely entered in the registry, it was used directly rather than calculated from dates of birth and diagnosis. Age at diagnosis was treated as a continuous variable. Case creation marks entry into the GES pathway and precedes diagnostic confirmation; we refer to it as age at diagnosis throughout [confirm wording with committee; the interval between case creation and confirmation is not available in the extract].
 
 ### Calendar time
 
-Calendar year was the year of the index record's creation date (`fecha_creacion_caso`), modeled as a continuous variable centered at 2005, so that its coefficient estimates the average annual change in age at diagnosis.
+Calendar year was the year of the index record's creation date (`fecha_creacion_caso`), modeled as a continuous variable centered at 2005, so that its coefficient estimates the average annual change in age at diagnosis. For description and for the period comparison, calendar year was also grouped into two periods of registry implementation (2005–2014 and 2015–2023).
 
 ### Individual and structural characteristics
+
+The individual and structural characteristics available in the registry, identified in the literature as social and structural determinants of mental health inequities, were included as covariates:
 
 - **Sex**, as recorded in the registry (male or female).
 - **Nationality**, Chilean or foreign national, as recorded in the registry. Country of origin was used descriptively and to stratify the trend analysis.
 - **FONASA income bracket** (*tramo*): A, B, C, D, and X. Brackets A–D rise with household income [confirm definitions and the meaning of tramo X]. Tramo X was kept as a separate category.
-- **Region of residence**: the 16 administrative regions of Chile, coded from the beneficiary's region and listed north to south, as in prior work with this registry [@RN10]. Region was entered as 16 categories in the main models; for the year × region interaction, regions were grouped into five macrozones (North, Center, Metropolitana, South, Austral) [confirm grouping]. Region code 0 was treated as missing [pending verification against the "DESCONOCIDO" labels in the full data].
+- **Region of residence**: the 16 administrative regions of Chile, listed north to south, as in prior work with this registry [@RN10]. Region was entered as 16 categories in the main models. For the year × region interaction, regions were grouped into five macrozones: North (Arica y Parinacota, Tarapacá, Antofagasta, Atacama, Coquimbo), Center (Valparaíso, O'Higgins, Maule), Metropolitana, South (Ñuble, Biobío, Araucanía, Los Ríos, Los Lagos), and Austral (Aysén, Magallanes) [confirm whether Coquimbo belongs in North or Center].
 
 Establishment level and type at case creation are described for context and are the focus of Aim 2. Establishment-type labels that differed only by a trailing abbreviation (for example, *Centro de Referencia de Salud* and *Centro de Referencia de Salud (CRS)*) were merged.
 
+### Missing data
+
+Age, case creation date, sex, and FONASA bracket had no missing values. Region was missing for 9.4% of the cohort (code 0), country of origin for 40 people, and nationality for 3. Region code 0 was treated as missing [pending verification against the "DESCONOCIDO" labels in the full data]. Because people with missing region were older on average, a complete-case analysis could bias the region and trend estimates. Prior work with this registry excluded the 5.1% of cases that could not be assigned a region [@RN10]; missingness here is higher. [Decide the primary approach: complete-case analysis with multiple imputation as a sensitivity analysis, as in the proposal; multiple imputation as the primary analysis; or a missing-region category. If multiple imputation is used, specify the imputation model, which should include the outcome and calendar year, the number of imputations, and pooling by Rubin's rules.]
+
+## Ethics
+
+[Add the approving IRB(s) and protocol number, the data agreement with the Chilean Ministry of Health, and the waiver of informed consent for de-identified registry data. The group's mortality paper reports Columbia University IRB approval and a Memorandum of Understanding between Columbia University and the Chilean Ministry of Health [@RN96]; confirm whether this extract falls under the same approval and whether Mount Sinai or CUNY approval is also needed.]
+
 ## Statistical analysis
 
-We described the cohort overall and by period (2005–2014 and 2015–2023) using counts and percentages for categorical variables and means, standard deviations, medians, and interquartile ranges for age, including median age by sex. For description, age was grouped in five-year bands (15–19 to 60–65), as in the national incidence study [@RN10]. We plotted mean and median age at diagnosis by calendar year, overall and by each characteristic.
+We described the cohort overall using counts and percentages for categorical variables and means, standard deviations, medians, and interquartile ranges for age, including median age by sex and the distribution across the two periods (Table 1). For description, age was grouped in five-year bands (15–19 to 60–65), as in the national incidence study [@RN10]. We plotted mean and median age at diagnosis by calendar year, overall and by each characteristic.
 
 We then fit four sets of linear regression models with age at diagnosis as the outcome:
 
@@ -110,26 +120,18 @@ We then fit four sets of linear regression models with age at diagnosis as the o
 3. **Adjusted trend:** model 2 plus calendar year, to estimate the annual change in age at diagnosis net of changes in cohort composition.
 4. **Effect modification by time:** model 3 plus an interaction between calendar year and one characteristic at a time, fit separately for each characteristic, to test whether differences between groups changed over the study period.
 
-Reference categories were male, Chilean, FONASA bracket [A or B; decide], and [Metropolitan Region; decide]. From models 3 and 4 we estimated model-based mean ages and between-group contrasts by calendar year, with 95% confidence intervals. We used heteroskedasticity-consistent (HC3) standard errors [confirm] and assessed linearity of the year effect, residual distributions, and collinearity (variance inflation factors). Analyses were conducted in R version [x.x.x] using [list packages, e.g., tidyverse, sandwich, marginaleffects]. All code is available at [repository link, if made public].
+Reference categories were male, Chilean, FONASA bracket B (the largest group), and the Metropolitan Region. From models 3 and 4 we estimated model-based mean ages and between-group contrasts by calendar year, with 95% confidence intervals. We used heteroskedasticity-consistent (HC3) standard errors [confirm] and assessed linearity of the year effect, residual distributions, and collinearity (variance inflation factors). Analyses were conducted in R version [x.x.x] using [list packages, e.g., tidyverse, sandwich, marginaleffects]. All code is available at [repository link, if made public].
 
-## Missing data
-
-Age, case creation date, sex, and FONASA bracket had no missing values. Region was missing for 9.4% of the cohort (code 0), country of origin for 40 people, and nationality for 3. Because people with missing region were older on average, a complete-case analysis could bias the region and trend estimates. Prior work with this registry excluded the 5.1% of cases that could not be assigned a region [@RN10]; missingness here is higher. [Decide the primary approach: complete-case analysis with multiple imputation as a sensitivity analysis, as in the proposal; multiple imputation as the primary analysis; or a missing-region category. If multiple imputation is used, specify the imputation model, which should include the outcome and calendar year, the number of imputations, and pooling by Rubin's rules.]
-
-## Validation and sensitivity analyses
+### Validation and sensitivity analyses
 
 Before modeling, we checked the cohort definition and the plausibility of the temporal trend:
 
 - **Comparison with prior counts.** Applying the same steps to people born 1992–2012 and diagnosed 2005–2022, without age limits, we compared our count with the 14,410 confirmed cases reported in an earlier study using this registry [@RN86]. Because the extract has no date of birth, birth year was estimated as calendar year minus age, with bounds for the one-year uncertainty. [Report result from 03c.]
 - **Partial first year.** Because the GES guarantee started midway through 2005, we repeated the analyses excluding 2005.
-- **Age range.** Other studies of this registry used ages 10–64 [@RN10] or 10–65 [group mortality paper; add citation when available]. We repeated the analyses with ages 10–65 to assess whether the lower age bound affected the trend [confirm whether to include].
+- **Age range.** Other studies of this registry used ages 10–64 [@RN10] or 10–65 [@RN96]. We repeated the analyses with ages 10–65 to assess whether the lower age bound affected the trend [confirm whether to include].
 - **Migration.** Because migration to Chile increased after 2015, mostly among young adults, we repeated the trend analyses among people of Chilean nationality only.
 
 We also assessed whether conclusions depended on the linear specification by modeling calendar year categorically or with restricted cubic splines (motivated by the visible shift around 2015; the national incidence study tested non-linear time trends with fractional polynomials [@RN10]), and by estimating quantile regression for the median age. [Decide whether to add age-specific rates with annual population denominators, to separate the trend from population aging; scope question for the committee.]
-
-## Ethics
-
-[Add approving IRB(s), protocol number, data use agreement, and waiver of informed consent for de-identified registry data.]
 
 # Results
 
