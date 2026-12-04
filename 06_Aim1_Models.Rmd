@@ -1,0 +1,597 @@
+---
+title: "Aim 1 — Models: Trends and Correlates of Age at Diagnosis"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(readxl)
+library(knitr)
+library(sandwich)
+library(lmtest)
+library(splines)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9,
+  fig.height = 5
+)
+
+# Optional packages for diagnostics and sensitivity analyses.
+# Sections that need them are skipped (with a note) if they are not installed.
+has_car <- requireNamespace("car", quietly = TRUE)
+has_quantreg <- requireNamespace("quantreg", quietly = TRUE)
+has_mice <- requireNamespace("mice", quietly = TRUE)
+```
+
+```{r import-data, include=FALSE}
+# ============================================================
+# FILE PATHS — UPDATE BEFORE RUNNING ON THE REAL DATA
+# ============================================================
+
+# 1. REGISTRY DATASET
+data_file <- "data/raw/synthetic_data.csv"
+
+# 2. MASTER CODEBOOK (same file as in 03c, 04, and 05)
+codebook_file <- "Dissertation_Aim1_Master_Codebook.xlsx"
+
+# ============================================================
+# IMPORT — NO CHANGES NEEDED BELOW HERE
+# ============================================================
+stopifnot(
+  file.exists(data_file),
+  file.exists(codebook_file)
+)
+
+dat <- read_csv(
+  data_file,
+  col_types = cols(.default = col_character()),
+  show_col_types = FALSE
+)
+
+region_codes <- read_excel(codebook_file, sheet = "Region Codes", col_types = "text")
+country_codes <- read_excel(codebook_file, sheet = "Country Codes", col_types = "text")
+```
+
+**Purpose.** This file fits the Aim 1 models described in the manuscript Methods: the unadjusted trend in age at diagnosis (age at case creation), adjusted associations with sex, migration status, FONASA bracket, and region, the adjusted trend, interactions between calendar year and each characteristic, and the sensitivity analyses. All output is aggregate (counts, percentages, and model estimates).
+
+```{r cohort, include=FALSE}
+# Same cohort steps as 03a, 03c, 04, and 05 (Option B).
+
+parse_creation_date <- function(x) {
+  x <- trimws(as.character(x))
+  x[x == ""] <- NA_character_
+  as.Date(parse_date(x, format = "%d%b%Y", locale = locale("en")))
+}
+
+normalize_code <- function(x) {
+  x <- trimws(as.character(x))
+  x[x == ""] <- NA_character_
+  sub("^([0-9]+)\\.0+$", "\\1", x)
+}
+
+clean_name <- function(x) {
+  x <- stringi::stri_trans_general(as.character(x), "Latin-ASCII")
+  toupper(trimws(x))
+}
+
+records <- dat %>%
+  mutate(
+    source_row = row_number(),
+    creation_date = parse_creation_date(fecha_creacion_caso),
+    creation_year = year(creation_date),
+    age_at_creation = suppressWarnings(as.numeric(edad_ano_creacion_caso)),
+    confirmed_b = toupper(trimws(ipd_cofirmado)) %in% "SI" &
+      toupper(trimws(ipd_descartado)) %in% "NO"
+  ) %>%
+  filter(!is.na(id_persona), trimws(id_persona) != "")
+
+first_confirmed <- records %>%
+  filter(confirmed_b, !is.na(creation_date)) %>%
+  arrange(id_persona, creation_date, source_row) %>%
+  group_by(id_persona) %>%
+  slice(1) %>%
+  ungroup()
+
+aim1 <- first_confirmed %>%
+  filter(between(creation_year, 2005, 2023),
+         !is.na(age_at_creation), between(age_at_creation, 15, 65))
+
+stopifnot(nrow(aim1) == n_distinct(aim1$id_persona))
+n_before <- nrow(first_confirmed)
+n_cohort <- nrow(aim1)
+```
+
+```{r variables, include=FALSE}
+# ---- Lookups -------------------------------------------------------
+region_lookup <- region_codes %>%
+  transmute(region_key = normalize_code(`Region Code`),
+            region_name = as.character(`Region name`)) %>%
+  filter(!is.na(region_key))
+
+country_lookup <- country_codes %>%
+  transmute(country_key = normalize_code(`Country Code`),
+            country_match = clean_name(`Country Name`)) %>%
+  filter(!is.na(country_key))
+
+chile_key <- country_lookup$country_key[str_detect(country_lookup$country_match, "^CHILE")]
+stopifnot(length(chile_key) == 1)
+
+# Regions north to south (as in Gonzalez-Valderrama et al. 2022).
+region_order <- c("15", "1", "2", "3", "4", "5", "13", "6", "7", "8",
+                  "16", "9", "14", "10", "11", "12")
+
+# Midpoint latitude (degrees south) of each region's mainland territory.
+# Same values as documentation/region_latitude.csv (INE 2017 boundaries via chilemapas).
+latitude_by_region <- c(
+  "15" = 18.4, "1" = 20.3, "2" = 23.5, "3" = 27.4, "4" = 30.7, "5" = 33.0,
+  "13" = 33.6, "6" = 34.4, "7" = 35.6, "16" = 36.6, "8" = 37.5, "9" = 38.6,
+  "14" = 40.0, "10" = 42.2, "11" = 46.4, "12" = 52.6
+)
+lat_center <- 33.6  # Metropolitan Region, the reference region
+
+aim1 <- aim1 %>%
+  mutate(
+    region_key = normalize_code(cmd_cod_deis_regi_benef),
+    region_key = if_else(region_key %in% "0", NA_character_, region_key),
+    country_key = normalize_code(cmd_cod_pais_origen),
+    country_key = if_else(country_key %in% "0", NA_character_, country_key)
+  ) %>%
+  left_join(region_lookup, by = "region_key") %>%
+  mutate(
+    age = age_at_creation,
+    year = creation_year,
+    year_c = year - 2005,
+
+    sex = case_when(
+      toupper(trimws(cmd_sexo_benef)) %in% c("HOMBRE", "MASCULINO", "M") ~ "Male",
+      toupper(trimws(cmd_sexo_benef)) %in% c("MUJER", "FEMENINO", "F") ~ "Female",
+      TRUE ~ NA_character_
+    ),
+
+    nationality = case_when(
+      str_detect(toupper(cmd_cond_chile_extranj), "^CHILEN") ~ "Chilean",
+      str_detect(toupper(cmd_cond_chile_extranj), "^EXTRANJER") ~ "Foreign national",
+      TRUE ~ NA_character_
+    ),
+    country_status = case_when(
+      is.na(country_key) ~ "Missing",
+      country_key == chile_key ~ "Chile",
+      TRUE ~ "Other country"
+    ),
+
+    # Migration status (Methods): foreign national with a country of origin
+    # other than Chile = migrant; Chilean nationality = non-migrant.
+    # Foreign nationals with country of origin Chile or missing are left
+    # unclassified (missing) and counted below.
+    migration = case_when(
+      nationality == "Chilean" ~ "Non-migrant",
+      nationality == "Foreign national" & country_status == "Other country" ~ "Migrant",
+      TRUE ~ NA_character_
+    ),
+
+    # Tramo X is kept as its own category (chair's decision); B is the reference.
+    tramo = toupper(trimws(cmd_carga_tramo_benef)),
+    tramo = if_else(tramo %in% c("A", "B", "C", "D", "X"), tramo, NA_character_),
+
+    region = if_else(is.na(region_key), NA_character_,
+                     coalesce(region_name, paste("Region", region_key))),
+    latitude = unname(latitude_by_region[region_key]),
+    year_lat = year_c * (latitude - lat_center) / 10
+  ) %>%
+  mutate(
+    sex = factor(sex, levels = c("Male", "Female")),
+    migration = factor(migration, levels = c("Non-migrant", "Migrant")),
+    tramo = factor(tramo, levels = c("B", "A", "C", "D", "X")),
+    region = factor(region,
+                    levels = unique(c(
+                      region_lookup$region_name[region_lookup$region_key == "13"],
+                      na.omit(region_lookup$region_name[match(region_order, region_lookup$region_key)]),
+                      sort(unique(region[!is.na(region)])))))
+  )
+
+stopifnot(all(is.na(aim1$region_key) | !is.na(aim1$latitude)))
+```
+
+# Cohort and model sample
+
+```{r cohort-check, results='asis'}
+cat(if (n_before == 22471 && n_cohort == 20388) {
+  "**Check:** cohort counts match the expected 22,471 / 20,388.\n\n"
+} else {
+  sprintf("**CHECK:** cohort counts are %s / %s, not the expected 22,471 / 20,388 (expected on synthetic data).\n\n",
+          format(n_before, big.mark = ","), format(n_cohort, big.mark = ","))
+})
+```
+
+## Migration status: nationality by country of origin
+
+Migration status uses both fields. This table shows how they agree; foreign nationals whose country of origin is Chile or missing are left unclassified.
+
+```{r migration-crosstab}
+aim1 %>%
+  mutate(nationality = replace_na(nationality, "Missing")) %>%
+  count(country_status, nationality) %>%
+  pivot_wider(names_from = nationality, values_from = n, values_fill = 0) %>%
+  rename(`Country of origin` = country_status) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Country of origin by registry nationality (analytic cohort)")
+
+aim1 %>%
+  mutate(`Migration status` = replace_na(as.character(migration), "Unclassified or missing")) %>%
+  count(`Migration status`) %>%
+  mutate(`%` = round(100 * n / sum(n), 1)) %>%
+  kable(format.args = list(big.mark = ","), caption = "Migration status as defined in the Methods")
+```
+
+## Missing data
+
+```{r missing}
+model_vars <- c("sex", "migration", "tramo", "region")
+
+miss <- aim1 %>%
+  mutate(
+    miss_sex = is.na(sex),
+    miss_migration = is.na(migration),
+    miss_tramo = is.na(tramo),
+    miss_region = is.na(region),
+    miss_any = miss_sex | miss_migration | miss_tramo | miss_region
+  )
+
+tibble(
+  Characteristic = c("Sex", "Migration status", "FONASA bracket", "Region of residence (code 0)",
+                     "Any model characteristic"),
+  n = c(sum(miss$miss_sex), sum(miss$miss_migration), sum(miss$miss_tramo),
+        sum(miss$miss_region), sum(miss$miss_any))
+) %>%
+  mutate(`%` = round(100 * n / n_cohort, 1)) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = sprintf("Missing values in the analytic cohort (N = %s)", format(n_cohort, big.mark = ",")))
+
+miss %>%
+  mutate(Region = if_else(miss_region, "Missing (code 0)", "Recorded")) %>%
+  group_by(Region) %>%
+  summarise(n = n(), `Mean age` = round(mean(age), 1), SD = round(sd(age), 1),
+            Median = median(age), Q1 = quantile(age, .25), Q3 = quantile(age, .75),
+            .groups = "drop") %>%
+  kable(format.args = list(big.mark = ","), caption = "Age at diagnosis by whether region is missing")
+
+miss %>%
+  mutate(Region = if_else(miss_region, "Missing (code 0)", "Recorded"),
+         Bracket = if_else(tramo %in% "X", "Bracket X", "Bracket A–D")) %>%
+  count(Region, Bracket) %>%
+  pivot_wider(names_from = Bracket, values_from = n, values_fill = 0) %>%
+  kable(format.args = list(big.mark = ","), caption = "Overlap of missing region and FONASA bracket X")
+```
+
+```{r model-sample, include=FALSE}
+mdat <- aim1 %>% filter(if_all(all_of(c("age", "year_c", model_vars)), ~ !is.na(.x)))
+n_model <- nrow(mdat)
+```
+
+The main models use complete cases: **`r format(n_model, big.mark = ",")`** of `r format(n_cohort, big.mark = ",")` people (`r round(100 * n_model / n_cohort, 1)`%).
+
+```{r helpers, include=FALSE}
+vc <- function(fit) sandwich::vcovHC(fit, type = "HC3")
+
+# Coefficient table with HC3 standard errors.
+coef_table <- function(fit, keep = NULL, digits = 2) {
+  ct <- lmtest::coeftest(fit, vcov. = vc(fit))
+  ci <- lmtest::coefci(fit, vcov. = vc(fit))
+  out <- tibble(Term = rownames(ct), Estimate = ct[, 1],
+                Lower = ci[, 1], Upper = ci[, 2], p = ct[, 4])
+  if (!is.null(keep)) out <- filter(out, str_detect(Term, keep))
+  out %>%
+    mutate(across(c(Estimate, Lower, Upper), ~ round(.x, digits)),
+           p = as.character(ifelse(p < 0.001, "<0.001", sprintf("%.3f", p)))) %>%
+    rename(`95% CI lower` = Lower, `95% CI upper` = Upper)
+}
+
+# Model-based (average) predicted mean age, setting `var` to each level
+# and year to each value for everyone, with delta-method 95% CIs (HC3).
+adjusted_means <- function(fit, data, var = NULL, levels = NULL, years = 2005:2023) {
+  b <- coef(fit); ok <- !is.na(b); b <- b[ok]
+  V <- vc(fit)[names(b), names(b), drop = FALSE]
+  tt <- delete.response(terms(fit))
+  grid <- expand_grid(year = years, level = if (is.null(var)) NA else levels)
+  pmap_dfr(grid, function(year, level) {
+    nd <- data %>% mutate(year_c = year - 2005,
+                          year_lat = year_c * (latitude - lat_center) / 10)
+    if (!is.null(var)) nd[[var]] <- factor(level, levels = levels(data[[var]]))
+    X <- model.matrix(tt, model.frame(tt, nd, xlev = fit$xlevels))[, ok, drop = FALSE]
+    a <- colMeans(X)
+    est <- sum(a * b); se <- sqrt(drop(t(a) %*% V %*% a))
+    tibble(year = year, level = level, mean = est,
+           lower = est - 1.96 * se, upper = est + 1.96 * se)
+  })
+}
+
+plot_means <- function(am, title, colour_lab = NULL) {
+  p <- ggplot(am, aes(year, mean)) +
+    labs(title = title, x = "Year of case creation", y = "Model-based mean age (years)") +
+    theme_minimal()
+  if (all(is.na(am$level))) {
+    p + geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2) + geom_line()
+  } else {
+    p + geom_ribbon(aes(ymin = lower, ymax = upper, fill = level), alpha = 0.15) +
+      geom_line(aes(colour = level)) + labs(colour = colour_lab, fill = colour_lab)
+  }
+}
+
+# Joint HC3 Wald test that the added terms are zero.
+wald_p <- function(full, reduced) {
+  w <- lmtest::waldtest(reduced, full, vcov = vc(full), test = "F")
+  p <- w[2, "Pr(>F)"]
+  ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
+}
+```
+
+# Main models
+
+All models are linear regressions of age at diagnosis, with heteroskedasticity-consistent (HC3) standard errors. Calendar year is centered at 2005, so its coefficient is the average change in age per year. Reference groups: male, non-migrant, FONASA bracket B, Metropolitan Region.
+
+```{r models, include=FALSE}
+f2 <- age ~ sex + migration + tramo + region
+m1 <- lm(age ~ year_c, data = mdat)
+m1_full <- lm(age ~ year_c, data = aim1)
+m2 <- lm(f2, data = mdat)
+m3 <- lm(update(f2, . ~ . + year_c), data = mdat)
+```
+
+## Model 1: unadjusted trend
+
+```{r m1}
+bind_rows(
+  coef_table(m1, keep = "year_c") %>% mutate(Sample = "Complete cases"),
+  coef_table(m1_full, keep = "year_c") %>% mutate(Sample = "Full cohort")
+) %>%
+  mutate(Term = "Calendar year (per year)") %>%
+  relocate(Sample) %>%
+  kable(caption = "Model 1: annual change in age at diagnosis (years per calendar year)")
+```
+
+## Model 2: adjusted associations (no calendar year)
+
+```{r m2}
+coef_table(m2) %>%
+  filter(Term != "(Intercept)") %>%
+  kable(caption = "Model 2: difference in mean age (years) vs reference group, mutually adjusted")
+```
+
+## Model 3: adjusted trend
+
+```{r m3}
+coef_table(m3) %>%
+  filter(Term != "(Intercept)") %>%
+  kable(caption = "Model 3: Model 2 plus calendar year")
+
+am3 <- adjusted_means(m3, mdat)
+plot_means(am3, "Model 3: adjusted mean age at diagnosis by year")
+```
+
+## Model 4: does each group difference change over time?
+
+Each interaction is added to Model 3 one at a time. For region, calendar year is interacted with regional latitude (per 10° south, centered on the Metropolitan Region).
+
+```{r m4, include=FALSE}
+m4 <- list(
+  sex = lm(update(formula(m3), . ~ . + year_c:sex), data = mdat),
+  migration = lm(update(formula(m3), . ~ . + year_c:migration), data = mdat),
+  tramo = lm(update(formula(m3), . ~ . + year_c:tramo), data = mdat),
+  latitude = lm(update(formula(m3), . ~ . + year_lat), data = mdat)
+)
+```
+
+```{r m4-table}
+imap_dfr(m4, function(fit, nm) {
+  coef_table(fit, keep = "year_c:|:year_c|year_lat", digits = 3) %>%
+    mutate(Characteristic = nm, `Joint p` = wald_p(fit, m3))
+}) %>%
+  relocate(Characteristic) %>%
+  kable(caption = "Model 4: interaction terms (difference in annual change, years per year) and joint HC3 Wald test")
+```
+
+```{r m4-plots}
+for (v in c("sex", "migration", "tramo")) {
+  am <- adjusted_means(m4[[v]], mdat, var = v, levels = levels(mdat[[v]]))
+  print(plot_means(am, paste("Model 4: adjusted mean age by year and", v), v))
+}
+```
+
+```{r m4-latitude}
+# Annual change in age at selected latitudes, from the latitude model.
+fit <- m4$latitude; V <- vc(fit); b <- coef(fit)
+tibble(`Latitude (° south)` = c(20, 30, lat_center, 40, 50)) %>%
+  mutate(w = (`Latitude (° south)` - lat_center) / 10,
+         `Annual change` = b["year_c"] + w * b["year_lat"],
+         se = sqrt(V["year_c", "year_c"] + w^2 * V["year_lat", "year_lat"] +
+                     2 * w * V["year_c", "year_lat"]),
+         `95% CI` = sprintf("%.3f to %.3f", `Annual change` - 1.96 * se, `Annual change` + 1.96 * se),
+         `Annual change` = round(`Annual change`, 3)) %>%
+  select(-w, -se) %>%
+  kable(caption = "Model 4 (latitude): adjusted annual change in age at diagnosis at selected latitudes")
+```
+
+# Model checks
+
+```{r checks}
+# Linearity of the year effect: add categorical year (or a spline) to Model 3,
+# which keeps the linear term, and test the extra terms (deviations from a
+# straight line) with an HC3 Wald chi-square test.
+m3_cat <- lm(update(f2, . ~ . + factor(year)), data = mdat)
+m3_spl <- lm(update(f2, . ~ . + ns(year_c, df = 4)), data = mdat)
+wald_terms <- function(fit, pattern) {
+  b <- coef(fit); b <- b[!is.na(b)]
+  V <- vc(fit)[names(b), names(b), drop = FALSE]
+  k <- str_detect(names(b), pattern)
+  stat <- drop(t(b[k]) %*% solve(V[k, k, drop = FALSE]) %*% b[k])
+  pchisq(stat, df = sum(k), lower.tail = FALSE)
+}
+m3_cat_dev <- lm(update(f2, . ~ . + year_c + factor(year)), data = mdat)
+m3_spl_dev <- lm(update(f2, . ~ . + year_c + ns(year_c, df = 4)), data = mdat)
+tibble(
+  Comparison = c("Categorical year vs linear year", "Natural spline (4 df) vs linear year"),
+  `HC3 Wald p` = c(wald_terms(m3_cat_dev, "^factor\\(year\\)"),
+                   wald_terms(m3_spl_dev, "^ns\\(year_c"))
+) %>%
+  mutate(`HC3 Wald p` = ifelse(`HC3 Wald p` < 0.001, "<0.001", sprintf("%.3f", `HC3 Wald p`))) %>%
+  kable(caption = "Departure from a linear year effect (Model 3)")
+
+if (has_car) {
+  g <- car::vif(m3)
+  tibble(Term = rownames(g), GVIF = round(g[, "GVIF"], 2),
+         `GVIF^(1/(2*Df))` = round(g[, "GVIF^(1/(2*Df))"], 2)) %>%
+    kable(caption = "Collinearity (generalized VIF), Model 3")
+} else {
+  cat("Package 'car' not installed: VIF table skipped.\n")
+}
+
+# Residuals, shown in aggregate only (no individual points).
+res <- tibble(fitted = fitted(m3), resid = resid(m3))
+ggplot(res, aes(resid)) +
+  geom_histogram(bins = 40) +
+  labs(title = "Model 3: distribution of residuals", x = "Residual (years)", y = "Count") +
+  theme_minimal()
+
+res %>%
+  mutate(`Fitted decile` = ntile(fitted, 10)) %>%
+  group_by(`Fitted decile`) %>%
+  summarise(`Mean fitted` = round(mean(fitted), 1), `Mean residual` = round(mean(resid), 2),
+            `SD residual` = round(sd(resid), 2), .groups = "drop") %>%
+  kable(caption = "Model 3: residuals by decile of fitted values")
+```
+
+# Sensitivity analyses
+
+```{r sens-main}
+trend <- function(fit, label) {
+  coef_table(fit, keep = "^year_c$", digits = 3) %>% mutate(Analysis = label) %>% relocate(Analysis)
+}
+
+m3_no2005 <- lm(formula(m3), data = filter(mdat, year >= 2006))
+m3_nonmig <- lm(age ~ sex + tramo + region + year_c, data = filter(mdat, migration == "Non-migrant"))
+
+bind_rows(
+  trend(m3, "Main analysis (Model 3)"),
+  trend(m3_no2005, "Excluding 2005"),
+  trend(m3_nonmig, "Non-migrants only")
+) %>%
+  select(-Term) %>%
+  kable(caption = "Adjusted annual change in age at diagnosis (years per year) across sensitivity analyses")
+```
+
+## Year as categories and splines
+
+```{r sens-year}
+am_cat <- adjusted_means(m3_cat, mdat)
+am_spl <- adjusted_means(m3_spl, mdat)
+bind_rows(am3 %>% mutate(Specification = "Linear"),
+          am_cat %>% mutate(Specification = "Categorical"),
+          am_spl %>% mutate(Specification = "Spline (4 df)")) %>%
+  ggplot(aes(year, mean, colour = Specification)) +
+  geom_line() + geom_point(size = 1) +
+  labs(title = "Adjusted mean age at diagnosis by year: linear, categorical, and spline year",
+       x = "Year of case creation", y = "Model-based mean age (years)") +
+  theme_minimal()
+```
+
+## Median age (quantile regression)
+
+```{r sens-quantile}
+if (has_quantreg) {
+  q <- quantreg::rq(formula(m3), tau = 0.5, data = mdat)
+  s <- summary(q, se = "nid")$coefficients
+  tibble(Term = "Calendar year (per year)", Estimate = round(s["year_c", 1], 3),
+         `95% CI lower` = round(s["year_c", 1] - 1.96 * s["year_c", 2], 3),
+         `95% CI upper` = round(s["year_c", 1] + 1.96 * s["year_c", 2], 3)) %>%
+    kable(caption = "Median regression: adjusted annual change in median age at diagnosis")
+} else {
+  cat("Package 'quantreg' not installed: median regression skipped.\n")
+}
+```
+
+## Multiple imputation for missing region
+
+Missing region (and any other missing model characteristic) is imputed from age at diagnosis, calendar year, and the other characteristics. Pooled estimates use Rubin's rules with model-based standard errors.
+
+```{r sens-mi, results='asis'}
+n_imp <- 20
+if (has_mice) {
+  idat <- aim1 %>% select(age, year_c, sex, migration, tramo, region)
+  meth <- mice::make.method(idat)
+  imp <- mice::mice(idat, m = n_imp, method = meth, maxit = 10, seed = 2026, printFlag = FALSE)
+  fit_mi <- with(imp, lm(age ~ sex + migration + tramo + region + year_c))
+  pooled <- summary(mice::pool(fit_mi), conf.int = TRUE)
+  pooled %>%
+    as_tibble() %>%
+    filter(term == "year_c") %>%
+    transmute(Analysis = sprintf("Multiple imputation (m = %d)", n_imp),
+              Estimate = round(estimate, 3),
+              `95% CI lower` = round(`2.5 %`, 3), `95% CI upper` = round(`97.5 %`, 3),
+              p = ifelse(p.value < 0.001, "<0.001", sprintf("%.3f", p.value))) %>%
+    bind_rows(trend(m3, "Complete cases (Model 3)") %>% select(-Term), .) %>%
+    kable(caption = "Adjusted annual change in age at diagnosis: complete cases vs multiple imputation") %>%
+    print()
+  cat(sprintf("\n\nImputation methods used: %s.\n\n",
+              paste(sprintf("%s = %s", names(meth[meth != ""]), meth[meth != ""]), collapse = "; ")))
+} else {
+  cat("Package 'mice' not installed: multiple imputation skipped.\n\n")
+}
+```
+
+## Latitude: non-linear term and excluding Magallanes
+
+```{r sens-latitude}
+mdat <- mdat %>% mutate(year_lat2 = year_c * ((latitude - lat_center) / 10)^2)
+m_lat_nl <- lm(update(formula(m3), . ~ . + year_lat + year_lat2), data = mdat)
+m_lat_nomag <- lm(formula(m4$latitude), data = filter(mdat, region_key != "12"))
+
+bind_rows(
+  coef_table(m4$latitude, keep = "year_lat", digits = 3) %>% mutate(Analysis = "Main (linear latitude)"),
+  coef_table(m_lat_nl, keep = "year_lat", digits = 3) %>% mutate(Analysis = "Adding a quadratic latitude term"),
+  coef_table(m_lat_nomag, keep = "year_lat", digits = 3) %>% mutate(Analysis = "Excluding Magallanes")
+) %>%
+  relocate(Analysis) %>%
+  kable(caption = "Year × latitude interaction (difference in annual change per 10° south)")
+```
+
+## Unadjusted interaction models
+
+Each characteristic with calendar year and their interaction only (the proposal's Equation 1.4), compared with the adjusted interaction terms above.
+
+```{r sens-unadjusted}
+m4_unadj <- list(
+  sex = lm(age ~ year_c * sex, data = mdat),
+  migration = lm(age ~ year_c * migration, data = mdat),
+  tramo = lm(age ~ year_c * tramo, data = mdat),
+  latitude = lm(age ~ year_c + region + year_lat, data = mdat)
+)
+bind_rows(
+  imap_dfr(m4_unadj, ~ coef_table(.x, keep = "year_c:|:year_c|year_lat", digits = 3) %>%
+             mutate(Characteristic = .y, Model = "Unadjusted")),
+  imap_dfr(m4, ~ coef_table(.x, keep = "year_c:|:year_c|year_lat", digits = 3) %>%
+             mutate(Characteristic = .y, Model = "Adjusted (Model 4)"))
+) %>%
+  mutate(Term = str_replace(Term, "^year_c:(.*)$", "\\1:year_c")) %>%
+  relocate(Characteristic, Model) %>%
+  arrange(Characteristic, Term, Model) %>%
+  kable(caption = "Interaction terms: unadjusted vs adjusted")
+```
+
+# Software
+
+```{r session}
+cat(R.version.string, "\n\n")
+pk <- c("tidyverse", "sandwich", "lmtest", "car", "quantreg", "mice")
+tibble(Package = pk,
+       Version = map_chr(pk, ~ if (requireNamespace(.x, quietly = TRUE))
+         as.character(packageVersion(.x)) else "not installed")) %>%
+  kable(caption = "Package versions used")
+```
