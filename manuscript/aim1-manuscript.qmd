@@ -86,11 +86,11 @@ The study population included individuals aged 15 to 65 years with a confirmed F
 
 ### Outcome
 
-The primary outcome was age at diagnosis, as recorded in the registry at the creation of the index GES case, in completed years. Because age is routinely entered in the registry, it was used directly rather than calculated from dates of birth and diagnosis. Age at diagnosis was treated as a continuous variable. Case creation marks entry into the GES pathway and precedes diagnostic confirmation. Prior studies of this registry similarly used age at first contact or at entry into the program [@RN10; @RN41]; we refer to it as age at diagnosis throughout.
+The primary outcome was age at diagnosis, as recorded in the registry at the creation of the index GES case, in completed years. Because age is routinely entered in the registry, it was used directly rather than calculated from dates of birth and diagnosis. Age at diagnosis was treated as a continuous variable. Case creation marks entry into the GES pathway and precedes diagnostic confirmation; as in prior studies of this registry [@RN10; @RN41], we refer to it as age at diagnosis.
 
 ### Calendar time
 
-Calendar year was the year of the index record's creation date (`fecha_creacion_caso`), modeled as a continuous variable centered at 2005, so that its coefficient estimates the average annual change in age at diagnosis. For description and for the period comparison, calendar year was also grouped into two periods of registry implementation (2005–2014 and 2015–2023).
+Calendar year was the year of the index record's creation date, modeled as a continuous variable centered at 2005, so that its coefficient estimates the average annual change in age at diagnosis. For description and for the period comparison, calendar year was also grouped into two periods of registry implementation (2005–2014 and 2015–2023).
 
 ### Individual and structural characteristics
 
