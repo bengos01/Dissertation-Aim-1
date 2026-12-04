@@ -104,7 +104,9 @@ The level (primary, secondary, or tertiary) and type of the establishment where 
 
 ### Missing data
 
-Age, case creation date, sex, and FONASA bracket had no missing values. Region was missing for 9.4% of the cohort (code 0), country of origin for 40 people, and nationality for 3. Region code 0 was treated as missing [pending verification against the "DESCONOCIDO" labels in the full data]. Because people with missing region were older on average, a complete-case analysis could bias the region and trend estimates. Prior work with this registry excluded the 5.1% of cases that could not be assigned a region [@RN10]; missingness here is higher. [Decide the primary approach: complete-case analysis with multiple imputation as a sensitivity analysis, as in the proposal; multiple imputation as the primary analysis; or a missing-region category. If multiple imputation is used, specify the imputation model, which should include the outcome and calendar year, the number of imputations, and pooling by Rubin's rules.]
+Overall, [n (%)] people had missing data on at least one characteristic, almost entirely region of residence (recorded as code 0, which we treated as missing). FONASA bracket X (9.2%), which indicates that the bracket was not recorded, was kept as a separate category. [Approach sentence, e.g., "Because people with missing region were older on average, missing region was handled by multiple imputation, with a complete-case analysis as a sensitivity analysis." Decide: MI main + complete-case sensitivity (proposal) vs complete-case main + MI sensitivity (as in prior registry papers).]
+
+<!-- FILL IN: overall n (%) missing region, country of origin, or nationality in the analytic cohort; add this count to 06 for Jeanette's run. Known so far: region code 0 = 9.4%; country of origin missing for 40 people; nationality for 3. Region 0 pending verification against DESCONOCIDO labels. Check overlap between region 0 and tramo X. -->
 
 ## Ethics
 
