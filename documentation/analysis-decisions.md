@@ -40,8 +40,9 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 - IPD status by record: confirmed 42.9%, neither 29.5%, discarded 27.6%. No record is both confirmed and discarded. No missing or blank values.
 - No missing values in age, date, sex, region, or tramo. Nationality is missing for 17 records; comuna for 67%.
 - Option B cohort: 20,388 people. Mean age at case creation rises from 25.4 (2005) to 32.2 (2023).
-- Region code 0 (1,914; 9.4% of Option B) and tramo X (1,869; 9.2%) are similar in size, and both groups are older than the rest. From the real-data 04 annual means (pre-date-fix run): region 0 mean age ~34.1 vs ~28.7 in other regions.
+- Region code 0 (1,914; 9.4% of Option B) and tramo X (1,869; 9.2%) are similar in size, and both groups are older than the rest. From the real-data 04 annual means (confirmed in the revised run, 2026-12-04): region 0 mean age ~34.1 vs ~28.7 in other regions; tramo X ~33.5 vs ~28.8 in A–D.
 - Real-data 04: 565 foreign nationals (2.8%) vs 525 with a non-Chile country of origin; largest countries of origin Peru 145, Venezuela 100, Colombia 89, Bolivia 59, Haiti 53; country code 0 for 40. Establishment level unknown 1.9%, not applicable 1.9%.
+- Revised real-data 04 (2026-12-04, after the date fix): prints 22,471 / 20,388 as expected. Age at case creation mean 29.2 (SD 12.4), median 25 (IQR 19–37). Men 66.6%. Tramo B 60.4%. Establishment level tertiary 57.1%. Women are older than men every year (2023: 35.4 vs 30.2). Two establishment-type labels were not merged (CONSULTORIO GENERAL URBANO, 3, vs CONSULTORIO GENERAL URBANO (CGU), 14), probably a spacing difference; descriptive only.
 - Real-data 03c (2026-12-04): 53,611 records, none with unreadable dates or missing age; Option B cohort 20,388 (confirmed).
   - Count check: 7,797 people born 1992–2012 and diagnosed 2005–2022 (range 7,088–7,798), 54% of the 14,410 in the urbanicity paper. Cause unknown until Franco confirms how 14,410 was defined.
   - 2005: Jan–Jun 471 people (mean age 25.5) vs Jul–Dec 499 (25.3); 2006: 963 (27.4). No jump at July 2005 and 2005 is younger, not older, than 2006. Trend 0.273 years/year (95% CI 0.243–0.304); excluding 2005, 0.250 (0.217–0.284). The registry also has 1,744 records from 2004, almost all from April onward (excluded by the 2005–2023 restriction).
@@ -58,7 +59,7 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 
 ## Next steps
 
-1. Re-run `04_Aim1_Descriptives_and_Trends.Rmd` on the real data; confirm it prints the 22,471 / 20,388 check. (`03c` done 2026-12-04: 20,388 confirmed.)
+1. ~~Re-run `04` and `03c` on the real data~~ Done 2026-12-04: both confirm 20,388. Waiting on `05`.
 2. Ask Franco how the 14,410 count was defined (03c found 7,797).
 3. Decide on the 2005 half year (03c: no jump at July 2005; excluding 2005 is already a sensitivity analysis) (missing region decided 2026-12-04: complete-case primary, MI sensitivity).
 4. Confirm the groupings with the committee (16 regions; latitude for year × region; reference groups male, Chilean, tramo B, Metropolitana).
