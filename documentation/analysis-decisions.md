@@ -66,7 +66,7 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 ## Next steps
 
 1. ~~Re-run `04` and `03c` on the real data~~ Done 2026-12-04: both confirm 20,388. `05` done 2026-12-04; Figure 1 counts confirmed. Next: merge PR #19 and send `06` to Jeanette.
-2. Ask Franco how the 14,410 count was defined (03c found 7,797).
+2. Ask Franco how the 14,410 count was defined (03c found 7,797). Asking Jeanette first. Published counts: urbanicity paper 14,410 confirmed (born 1992–2012, dx 2005–2022, linked to birth registry); mortality paper (RN96, same agreement) 14,512 confirmed (aged 10–65 on 1 Jan 2005, dx 2005–15 Dec 2021, FONASA); RN10 32,358 "registered" (10–64, 2005–Aug 2018, Transparency Law extract, no confirmed filter described); RN41 33,207 suspected 2004–2017, 81% confirmed as FEP, 68% as FEP-SSD. `06` now counts both papers' windows under three case definitions (confirmed and not discarded; not discarded; any record).
 3. Decide on the 2005 half year (03c: no jump at July 2005; excluding 2005 is already a sensitivity analysis) (missing region decided 2026-12-04: complete-case primary, MI sensitivity).
 4. Confirm the groupings with the committee (16 regions; latitude for year × region; reference groups male, Chilean, tramo B, Metropolitana).
 5. Add the four Aim 1 regression models in a new `06`, including the overall count of people missing any model characteristic, exact mean age by missing region, latitude from `documentation/region_latitude.csv`, and the MI sensitivity analysis.
