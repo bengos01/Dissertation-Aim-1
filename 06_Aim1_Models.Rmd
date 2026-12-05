@@ -211,6 +211,55 @@ cat(if (n_before == 22471 && n_cohort == 20388) {
 })
 ```
 
+## Counts compared with published papers
+
+The urbanicity paper (Mascayano et al.) reported 14,410 confirmed cases among people born 1992–2012 and diagnosed 2005–2022. The mortality paper (Rodriguez et al.), which uses the same data agreement, reported 14,512 confirmed cases among people aged 10–65 on January 1, 2005, and diagnosed from 2005 to December 15, 2021 (FONASA enrollees alive in 2005; those limits can't be applied here).
+
+Each column keeps each person's earliest record that meets the case definition, then applies the paper's windows. Birth year = year of case creation − age; because age is in completed years, birth year may be one year earlier, which gives the range. Age on January 1, 2005 = 2004 − birth year.
+
+```{r paper-counts}
+definitions <- list(
+  "Confirmed and not discarded (Aim 1)" = quote(confirmed_b),
+  "Not discarded (includes neither confirmed nor discarded)" = quote(toupper(trimws(ipd_descartado)) %in% "NO"),
+  "Any record" = quote(TRUE)
+)
+
+window_count <- function(df, birth_lo, birth_hi, date_lo, date_hi) {
+  d <- df %>%
+    filter(creation_date >= date_lo, creation_date <= date_hi, !is.na(age_at_creation)) %>%
+    mutate(b = creation_year - age_at_creation,
+           in_main = between(b, birth_lo, birth_hi),
+           in_earlier = between(b - 1, birth_lo, birth_hi))
+  c(main = sum(d$in_main),
+    low = sum(d$in_main & d$in_earlier),
+    high = sum(d$in_main | d$in_earlier))
+}
+
+fmt_count <- function(x) {
+  paste0(format(x[["main"]], big.mark = ","), " (",
+         format(x[["low"]], big.mark = ","), " to ",
+         format(x[["high"]], big.mark = ","), ")")
+}
+
+paper_counts <- map_dfr(names(definitions), function(nm) {
+  idx <- records %>%
+    filter(!!definitions[[nm]], !is.na(creation_date)) %>%
+    arrange(id_persona, creation_date, source_row) %>%
+    group_by(id_persona) %>%
+    slice(1) %>%
+    ungroup()
+  tibble(
+    `Case definition` = nm,
+    `Urbanicity paper window (paper: 14,410)` =
+      fmt_count(window_count(idx, 1992, 2012, as.Date("2005-01-01"), as.Date("2022-12-31"))),
+    `Mortality paper window (paper: 14,512)` =
+      fmt_count(window_count(idx, 1939, 1994, as.Date("2005-01-01"), as.Date("2021-12-15")))
+  )
+})
+
+kable(paper_counts, caption = "People counted in each paper's window, by case definition: count (possible range)")
+```
+
 ## Migration status: nationality by country of origin
 
 Migration status uses both fields. This table shows how they agree; foreign nationals whose country of origin is Chile or missing are left unclassified.
