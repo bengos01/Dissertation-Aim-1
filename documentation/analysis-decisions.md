@@ -25,7 +25,7 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 | 2026-12-04 | Use regional latitude (midpoint, continuous) instead of five macrozones for the year × region interaction. | Matches González-Valderrama et al. 2022 (RN10); avoids an uncited macrozone grouping (Coquimbo North vs Center). Macrozones in `05` are descriptive only and need no re-run. RN10's supplement gives only a summary (median 35.0°, IQR 29.2–39.1, range 18.2–52.3), so midpoints were computed from chilemapas 0.3.1 (INE-derived boundaries; mainland only, islands west of 77°W excluded): `documentation/region_latitude.csv`, built by `documentation/make_region_latitude.R`. Ours: median 35.0, IQR 29.9–39.0, range 18.4–52.6. RN10 found latitude non-linear and ran a sensitivity analysis excluding Magallanes; consider both in `06`. | `06` (models); Methods | To raise with committee |
 | 2026-12-04 | Complete-case analysis as primary; multiple imputation as sensitivity analysis for missing region (9.4%). | Matches prior registry papers (RN10, Sawada); proposal planned both MI and complete-case without naming the primary. MI matters because missing region is associated with older age (the outcome). | Methods; `06` | To mention to committee |
 | 2026-12-04 | Reference categories: male, Chilean (non-migrant), FONASA bracket B (largest group), Metropolitan Region. | Proposed in `05` (2026-11-30); used in Methods. | Methods; `06` | To confirm with committee |
-| 2026-12-04 | Migration status = foreign national with a country of origin other than Chile (migrant) vs Chilean (non-migrant); models use this two-category variable. Country of origin described for Peru, Venezuela, Colombia, Bolivia, Haiti + other (confirmed as the five largest in real-data 04; cited to INE/DEM, RN94). | Proposal: migration status derived from country of origin and citizenship. ~3% of cohort are migrants, too few for country-level models. Real-data 04: 565 foreign nationals vs 525 with non-Chile country of origin, so the 03c cross-tab must confirm the definition. | Methods; `06` | Pending 03c |
+| 2026-12-04 | Migration status = foreign national with a country of origin other than Chile (migrant) vs Chilean (non-migrant); models use this two-category variable. Country of origin described for Peru, Venezuela, Colombia, Bolivia, Haiti + other (confirmed as the five largest in real-data 04; cited to INE/DEM, RN94). | Proposal: migration status derived from country of origin and citizenship. ~3% of cohort are migrants, too few for country-level models. Real-data 04: 565 foreign nationals vs 525 with non-Chile country of origin, so the nationality × country cross-tab must confirm the definition (the table is in `06`, not `03c`). | Methods; `06` | Pending `06` cross-tab |
 | 2026-12-04 | FONASA tramo described as A = without income/resources, B–D = rising monthly taxable income (no peso thresholds, which change yearly); X = bracket not recorded, kept as a category. | Superintendencia de Salud page (RN99). | Methods | — |
 | 2026-12-04 | Treat beneficiary characteristics as recorded at case creation. | RN10 reports age, sex and region recorded at first contact; Jeanette to confirm tramo and nationality are not updated at extraction. | Methods | Pending Jeanette |
 | 2026-12-04 | Establishment level and type are descriptive only; unknown/not applicable shown separately. Type is provisional (may drop if the type table is not used). | Aim 2 (pathways) is a separate paper. | Methods; Table 1 | — |
@@ -40,21 +40,33 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 - IPD status by record: confirmed 42.9%, neither 29.5%, discarded 27.6%. No record is both confirmed and discarded. No missing or blank values.
 - No missing values in age, date, sex, region, or tramo. Nationality is missing for 17 records; comuna for 67%.
 - Option B cohort: 20,388 people. Mean age at case creation rises from 25.4 (2005) to 32.2 (2023).
-- Region code 0 (1,914; 9.4% of Option B) and tramo X (1,869; 9.2%) are similar in size, and both groups are older than the rest. From the real-data 04 annual means (pre-date-fix run): region 0 mean age ~34.1 vs ~28.7 in other regions.
+- Region code 0 (1,914; 9.4% of Option B) and tramo X (1,869; 9.2%) are similar in size, and both groups are older than the rest. From the real-data 04 annual means (confirmed in the revised run, 2026-12-04): region 0 mean age ~34.1 vs ~28.7 in other regions; tramo X ~33.5 vs ~28.8 in A–D.
 - Real-data 04: 565 foreign nationals (2.8%) vs 525 with a non-Chile country of origin; largest countries of origin Peru 145, Venezuela 100, Colombia 89, Bolivia 59, Haiti 53; country code 0 for 40. Establishment level unknown 1.9%, not applicable 1.9%.
+- Real-data 05 (2026-12-04): Figure 1 counts match `manuscript/figure1_flow.R` (22,471; 636 year only; 1,403 age only [966 <15, 437 >65]; 44 both; 20,388).
+  - Missing region and tramo X largely overlap: 1,291 people have both; 623 have missing region with tramo A–D; 578 have tramo X with a recorded region. Under complete cases, the tramo X category keeps only those 578.
+  - Both are more common in 2005–2014 (missing region 11.7% vs 7.2%; tramo X 12.0% vs 6.5%).
+  - Between periods: the share aged 15–19 fell from 28.8% to 21.5% (33.7% in 2005, 14.6% in 2023); foreign nationals rose from 0.9% to 4.5%; tramo A from 8.3% to 16.5%; cases created at secondary-level establishments from 6.9% to 18.2% (COSAM 456 to 1,591).
+  - Median age: men 24 (IQR 19–32), women 30 (21–44).
+  - Small groups: foreign nationals had fewer than 20 people in 12 of 19 years; Aisén and Magallanes in 19.
+- Revised real-data 04 (2026-12-04, after the date fix): prints 22,471 / 20,388 as expected. Age at case creation mean 29.2 (SD 12.4), median 25 (IQR 19–37). Men 66.6%. Tramo B 60.4%. Establishment level tertiary 57.1%. Women are older than men every year (2023: 35.4 vs 30.2). Two establishment-type labels were not merged (CONSULTORIO GENERAL URBANO, 3, vs CONSULTORIO GENERAL URBANO (CGU), 14), probably a spacing difference; descriptive only.
+- Real-data 03c (2026-12-04): 53,611 records, none with unreadable dates or missing age; Option B cohort 20,388 (confirmed).
+  - Count check: 7,797 people born 1992–2012 and diagnosed 2005–2022 (range 7,088–7,798), 54% of the 14,410 in the urbanicity paper. Cause unknown until Franco confirms how 14,410 was defined.
+  - 2005: Jan–Jun 471 people (mean age 25.5) vs Jul–Dec 499 (25.3); 2006: 963 (27.4). No jump at July 2005 and 2005 is younger, not older, than 2006. Trend 0.273 years/year (95% CI 0.243–0.304); excluding 2005, 0.250 (0.217–0.284). The registry also has 1,744 records from 2004, almost all from April onward (excluded by the 2005–2023 restriction).
+  - Country of origin: Chile 19,823, other countries 525, missing 40. Trend among people born in Chile 0.284 (0.253–0.315); excluding 2005, 0.262. People born outside Chile were younger in recent years (e.g., 27.7 vs 32.5 in 2023), so migration does not explain the rise.
+  - Mean age rose from 28.6 (2014) to 31.2 (2015), with cases rising from 871 to 1,060.
 - The extract has no ethnicity, education, or occupation variables.
 
 ## Open questions
 
-- What do region code 0 and tramo X mean, and are they the same people? (Ask the data provider; needed before modeling.)
+- What do region code 0 and tramo X mean? (Largely the same people: 1,291 have both, per real-data 05.) (Ask the data provider; needed before modeling.)
 - What does country-of-origin code 0 mean?
 - Are the `cmd_*_benef` variables (region, tramo) recorded at case creation or at the date of data extraction?
 - Is a broader insurance variable (`cod_prevision`) available, or only FONASA tramo?
 
 ## Next steps
 
-1. Re-run `04_Aim1_Descriptives_and_Trends.Rmd` and `03c_Validation_Checks.Rmd` on the real data; confirm 04 prints the 22,471 / 20,388 check.
-2. Confirm with Franco how the 14,410 count was defined, then compare it with 03c.
-3. Decide on the 2005 half year (missing region decided 2026-12-04: complete-case primary, MI sensitivity).
+1. ~~Re-run `04` and `03c` on the real data~~ Done 2026-12-04: both confirm 20,388. `05` done 2026-12-04; Figure 1 counts confirmed. Next: merge PR #19 and send `06` to Jeanette.
+2. Ask Franco how the 14,410 count was defined (03c found 7,797).
+3. Decide on the 2005 half year (03c: no jump at July 2005; excluding 2005 is already a sensitivity analysis) (missing region decided 2026-12-04: complete-case primary, MI sensitivity).
 4. Confirm the groupings with the committee (16 regions; latitude for year × region; reference groups male, Chilean, tramo B, Metropolitana).
 5. Add the four Aim 1 regression models in a new `06`, including the overall count of people missing any model characteristic, exact mean age by missing region, latitude from `documentation/region_latitude.csv`, and the MI sensitivity analysis.
