@@ -44,7 +44,7 @@ Use this file for concise, non-sensitive decisions that need to remain synchroni
 - Real-data 04: 565 foreign nationals (2.8%) vs 525 with a non-Chile country of origin; largest countries of origin Peru 145, Venezuela 100, Colombia 89, Bolivia 59, Haiti 53; country code 0 for 40. Establishment level unknown 1.9%, not applicable 1.9%.
 - Real-data 03c (2026-12-04): 53,611 records, none with unreadable dates or missing age; Option B cohort 20,388 (confirmed).
   - Count check: 7,797 people born 1992–2012 and diagnosed 2005–2022 (range 7,088–7,798), 54% of the 14,410 in the urbanicity paper. Cause unknown until Franco confirms how 14,410 was defined.
-  - 2005: Jan–Jun 471 people (mean age 25.5) vs Jul–Dec 499 (25.3); 2006: 963 (27.4). No jump at July 2005 and 2005 is younger, not older, than 2006. Trend 0.273 years/year (95% CI 0.243–0.304); excluding 2005, 0.250 (0.217–0.284). The registry also has records from April 2004 (excluded by the 2005–2023 restriction).
+  - 2005: Jan–Jun 471 people (mean age 25.5) vs Jul–Dec 499 (25.3); 2006: 963 (27.4). No jump at July 2005 and 2005 is younger, not older, than 2006. Trend 0.273 years/year (95% CI 0.243–0.304); excluding 2005, 0.250 (0.217–0.284). The registry also has 1,744 records from 2004, almost all from April onward (excluded by the 2005–2023 restriction).
   - Country of origin: Chile 19,823, other countries 525, missing 40. Trend among people born in Chile 0.284 (0.253–0.315); excluding 2005, 0.262. People born outside Chile were younger in recent years (e.g., 27.7 vs 32.5 in 2023), so migration does not explain the rise.
   - Mean age rose from 28.6 (2014) to 31.2 (2015), with cases rising from 871 to 1,060.
 - The extract has no ethnicity, education, or occupation variables.
